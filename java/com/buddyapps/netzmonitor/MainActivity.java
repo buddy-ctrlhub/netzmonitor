@@ -235,6 +235,41 @@ public class MainActivity extends Activity {
         if (prefs.getBoolean("auto", false)) {
             startForegroundService(new Intent(this, MonitorService.class));
         }
+        checkUpdate();
+    }
+
+    // Fragt nach, wenn im Repo eine neuere versionCode steht als die installierte.
+    private void checkUpdate() {
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                        "https://raw.githubusercontent.com/buddy-ctrlhub/netzmonitor/main/app.properties").openConnection();
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                StringBuilder sb = new StringBuilder();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = r.readLine()) != null) sb.append(line).append('\n');
+                }
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("versionCode=(\\d+)").matcher(sb);
+                if (!m.find()) return;
+                int remote = Integer.parseInt(m.group(1));
+                int local = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                if (remote > local) {
+                    runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
+                            .setTitle("Update verfügbar")
+                            .setMessage("NetzMonitor " + remote + " ist da – du hast " + local + ".")
+                            .setPositiveButton("Zur Download-Seite", (d, w) -> startActivity(
+                                    new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                                            "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
+                            .setNegativeButton("Später", null)
+                            .show());
+                }
+            } catch (Exception ignored) {
+            }
+        }).start();
     }
 
     @Override
