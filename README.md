@@ -68,4 +68,4 @@ MIT, siehe [LICENSE](LICENSE).
 
 ---
 
-Made with ♥ by Buddy
+Made with passion by Buddy
