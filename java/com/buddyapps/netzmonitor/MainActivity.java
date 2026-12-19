@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView dataValue;
     private TextView netChip;
     private TextView addedValue;
+    private TextView addedCaption;
     private TextView upValue;
     private CheckBox autoBox;
     private SharedPreferences prefs;
@@ -51,8 +52,8 @@ public class MainActivity extends Activity {
             set(pingValue, MonitorService.ping < 0 ? "…" : MonitorService.ping + " ms");
             set(speedValue, MonitorService.medianSpeed < 0 ? "…"
                     : String.format(Locale.GERMANY, "%.2f", MonitorService.medianSpeed));
-            set(upValue, "↑ " + (MonitorService.upSpeed < 0 ? "…"
-                    : String.format(Locale.GERMANY, "%.2f", MonitorService.upSpeed)) + " Mbps");
+            set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
+                    : String.format(Locale.GERMANY, "%.2f", MonitorService.upSpeed)));
             set(dataValue, MonitorService.gb < 0 ? "…"
                     : String.format(Locale.GERMANY, "%.2f GB", MonitorService.gb));
             handler.postDelayed(this, 1000);
@@ -94,7 +95,7 @@ public class MainActivity extends Activity {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("NetzMonitor");
+        title.setText(getString(R.string.app_name));
         title.setTextSize(24);
         title.setTextColor(INK);
         title.setLetterSpacing(-0.01f);
@@ -115,7 +116,7 @@ public class MainActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(20), dp(18), dp(20), dp(18));
         hero.setBackground(rounded(ACCENT, 20, false));
-        TextView heroLabel = label("GESCHWINDIGKEIT");
+        TextView heroLabel = label(getString(R.string.label_speed));
         heroLabel.setTextColor(0x99FFFFFF);
         hero.addView(heroLabel);
         LinearLayout speedRow = new LinearLayout(this);
@@ -128,14 +129,14 @@ public class MainActivity extends Activity {
         speedValue.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         speedRow.addView(speedValue);
         TextView unit = new TextView(this);
-        unit.setText(" Mbps ↓");
+        unit.setText(getString(R.string.unit_down));
         unit.setTextSize(16);
         unit.setTextColor(0xCCFFFFFF);
         unit.setPadding(0, 0, 0, dp(10));
         speedRow.addView(unit);
         hero.addView(speedRow);
         upValue = new TextView(this);
-        upValue.setText("↑ – Mbps");
+        upValue.setText(getString(R.string.fmt_up, "–"));
         upValue.setTextSize(16);
         upValue.setTextColor(0xCCFFFFFF);
         upValue.setTypeface(Typeface.MONOSPACE);
@@ -145,12 +146,12 @@ public class MainActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout pingCard = card("PING");
+        LinearLayout pingCard = card(getString(R.string.label_ping));
         pingValue = (TextView) pingCard.getChildAt(1);
-        LinearLayout dataCard = card("VERBRAUCH");
+        LinearLayout dataCard = card(getString(R.string.label_data));
         dataValue = (TextView) dataCard.getChildAt(1);
         TextView since = new TextView(this);
-        since.setText("seit Neustart");
+        since.setText(getString(R.string.caption_since_reboot));
         since.setTextSize(11);
         since.setTextColor(MUTED);
         dataCard.addView(since);
@@ -158,16 +159,20 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        gap.setMargins(dp(12), 0, 0, 0);
+        gap.setMarginStart(dp(12));
         row.addView(dataCard, gap);
         root.addView(row, matchWrap(dp(16)));
 
-        LinearLayout addedCard = card("HINZUGEFÜGT (SEIT 0 UHR)");
+        LinearLayout addedCard = card(getString(R.string.label_added));
         addedValue = (TextView) addedCard.getChildAt(1);
+        addedCaption = new TextView(this);
+        addedCaption.setTextSize(11);
+        addedCaption.setTextColor(MUTED);
+        addedCard.addView(addedCaption);
         root.addView(addedCard, matchWrap(dp(16)));
 
         Button sendBtn = new Button(this);
-        sendBtn.setText("„Weiter“ an 80112 senden");
+        sendBtn.setText(getString(R.string.btn_send_weiter));
         sendBtn.setTextSize(17);
         sendBtn.setTextColor(Color.WHITE);
         sendBtn.setAllCaps(false);
@@ -188,7 +193,7 @@ public class MainActivity extends Activity {
         });
         sendBtn.setOnClickListener(v -> {
             if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "SMS-Berechtigung fehlt", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.err_sms_permission, Toast.LENGTH_LONG).show();
                 requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
                 return;
             }
@@ -202,8 +207,8 @@ public class MainActivity extends Activity {
         autoCard.setPadding(dp(20), dp(14), dp(20), dp(14));
         autoCard.setBackground(rounded(CARD, 20, true));
         autoBox = new CheckBox(this);
-        autoBox.setText("Automatisch senden bei unter "
-                + String.format(Locale.GERMANY, "%.1f", MonitorService.SLOW_MBPS) + " Mbps");
+        autoBox.setText(getString(R.string.auto_check,
+                String.format(Locale.GERMANY, "%.1f", MonitorService.SLOW_MBPS)));
         autoBox.setTextSize(16);
         autoBox.setTextColor(INK);
         autoBox.setChecked(prefs.getBoolean("auto", false));
@@ -215,11 +220,11 @@ public class MainActivity extends Activity {
         });
         autoCard.addView(autoBox);
         TextView hint = new TextView(this);
-        hint.setText("Läuft im Hintergrund weiter (kleine Benachrichtigung) – höchstens alle 15 Minuten.");
+        hint.setText(getString(R.string.auto_hint));
         hint.setTextSize(13);
         hint.setTextColor(MUTED);
         hint.setLineSpacing(0, 1.4f);
-        hint.setPadding(dp(4), 0, 0, dp(4));
+        hint.setPaddingRelative(dp(4), 0, 0, dp(4));
         autoCard.addView(hint);
         root.addView(autoCard, matchWrap(dp(16)));
 
@@ -259,12 +264,12 @@ public class MainActivity extends Activity {
                 int local = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                 if (remote > local) {
                     runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
-                            .setTitle("Update verfügbar")
-                            .setMessage("NetzMonitor " + remote + " ist da – du hast " + local + ".")
-                            .setPositiveButton("Zur Download-Seite", (d, w) -> startActivity(
+                            .setTitle(R.string.update_title)
+                            .setMessage(getString(R.string.update_msg, remote, local))
+                            .setPositiveButton(R.string.update_open, (d, w) -> startActivity(
                                     new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
                                             "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
-                            .setNegativeButton("Später", null)
+                            .setNegativeButton(R.string.update_later, null)
                             .show());
                 }
             } catch (Exception ignored) {
@@ -279,14 +284,15 @@ public class MainActivity extends Activity {
         updateAdded();
     }
 
-    // Counts o2's "Zusatzvolumen aktiviert" confirmations since midnight: 1 GB each.
     private void updateAdded() {
         if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            addedValue.setText("SMS-Zugriff fehlt");
+            addedValue.setText(R.string.err_sms_access);
             return;
         }
         int n = MonitorService.activationCount(this);
-        addedValue.setText(n < 0 ? "…" : n + " GB (" + n + "× Weiter)");
+        addedValue.setText(n < 0 ? "…" : n + " GB");
+        addedCaption.setText(n < 0 ? "" : n == 0
+                ? getString(R.string.added_none) : getString(R.string.added_count, String.valueOf(n)));
     }
 
     @Override

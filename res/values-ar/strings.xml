@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetzMonitor</string>
+    <string name="label_speed">السرعة</string>
+    <string name="unit_down"> ميغابت/ث ↓</string>
+    <string name="fmt_up">↑ %1$s ميغابت/ث</string>
+    <string name="label_ping">زمن الاستجابة</string>
+    <string name="label_data">الاستهلاك</string>
+    <string name="caption_since_reboot">منذ إعادة التشغيل</string>
+    <string name="label_added">المضاف (منذ منتصف الليل)</string>
+    <string name="added_none">لم يُضف شيء بعد</string>
+    <string name="added_count">‏%1$s× «Weiter» اليوم</string>
+    <string name="err_sms_access">لا وصول إلى الرسائل النصية</string>
+    <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
+    <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
+    <string name="auto_check">الإرسال تلقائيًا تحت %1$s ميغابت/ث</string>
+    <string name="auto_hint">يعمل في الخلفية (إشعار صغير) – مرة كل 15 دقيقة على الأكثر.</string>
+    <string name="update_title">يتوفر تحديث</string>
+    <string name="update_msg">صدر NetzMonitor %1$d – لديك %2$d.</string>
+    <string name="update_open">إلى صفحة التنزيل</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="net_mobile">شبكة الجوال</string>
+    <string name="net_wlan">واي فاي</string>
+    <string name="net_offline">غير متصل</string>
+    <string name="channel_name">مراقبة السرعة</string>
+    <string name="notif_measuring">جارٍ القياس…</string>
+    <string name="notif_stats">%1$s ميغابت/ث · بينغ %2$s مللي ثانية · %3$s غيغابايت</string>
+    <string name="notif_waiting"> · في انتظار 80112</string>
+    <string name="toast_sent">أُرسلت «Weiter» إلى 80112</string>
+    <string name="toast_sent_auto">تلقائيًا: أُرسلت «Weiter» إلى 80112</string>
+    <string name="toast_send_failed">فشل الإرسال: %1$s</string>
+</resources>

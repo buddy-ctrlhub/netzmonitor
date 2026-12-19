@@ -57,13 +57,13 @@ public class MonitorService extends Service {
         super.onCreate();
         prefs = getSharedPreferences("netzmonitor", MODE_PRIVATE);
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Geschwindigkeits-Überwachung",
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(NOTIF_ID, notification("Messung läuft…"));
+        startForeground(NOTIF_ID, notification(getString(R.string.notif_measuring)));
         if (worker == null) {
             worker = new Thread(this::loop);
             worker.start();
@@ -76,7 +76,7 @@ public class MonitorService extends Service {
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
-                .setContentTitle("NetzMonitor")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
@@ -104,11 +104,13 @@ public class MonitorService extends Service {
                 medianSpeed = med;
                 gb = ((rx < 0 ? 0 : rx) + (tx < 0 ? 0 : tx)) / 1073741824.0;
                 net = networkType();
-                String text = (med < 0 ? "Messung läuft…"
-                        : String.format(Locale.GERMANY, "%.2f Mbps · Ping %d ms · %.2f GB", med, p, gb));
+                String text = med < 0 ? getString(R.string.notif_measuring)
+                        : getString(R.string.notif_stats,
+                                String.format(Locale.GERMANY, "%.2f", med), String.valueOf(p),
+                                String.format(Locale.GERMANY, "%.2f", gb));
                 if (prefs.getBoolean("auto", false) && sentAt > 0
                         && System.currentTimeMillis() - sentAt < RESEND_AFTER_MS) {
-                    text += " · warte auf 80112";
+                    text += getString(R.string.notif_waiting);
                 }
                 ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
                         .notify(NOTIF_ID, notification(text));
@@ -175,8 +177,8 @@ public class MonitorService extends Service {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             NetworkInfo ni = cm.getActiveNetworkInfo();
-            if (ni == null || !ni.isConnected()) return "OFFLINE";
-            if (ni.getType() != ConnectivityManager.TYPE_MOBILE) return "WLAN";
+            if (ni == null || !ni.isConnected()) return getString(R.string.net_offline);
+            if (ni.getType() != ConnectivityManager.TYPE_MOBILE) return getString(R.string.net_wlan);
             TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
             switch (tm.getDataNetworkType()) {
                 case TelephonyManager.NETWORK_TYPE_NR: return "5G";
@@ -184,10 +186,10 @@ public class MonitorService extends Service {
                 case TelephonyManager.NETWORK_TYPE_HSPAP:
                 case TelephonyManager.NETWORK_TYPE_HSPA:
                 case TelephonyManager.NETWORK_TYPE_UMTS: return "3G";
-                default: return "MOBIL";
+                default: return getString(R.string.net_mobile);
             }
         } catch (Exception e) {
-            return "MOBIL";
+            return getString(R.string.net_mobile);
         }
     }
 
@@ -255,9 +257,9 @@ public class MonitorService extends Service {
         String msg;
         try {
             SmsManager.getDefault().sendTextMessage(SMS_NUMBER, null, SMS_TEXT, null, null);
-            msg = (automatic ? "Automatisch: " : "") + "„Weiter“ an " + SMS_NUMBER + " gesendet";
+            msg = ctx.getString(automatic ? R.string.toast_sent_auto : R.string.toast_sent);
         } catch (Exception e) {
-            msg = "Senden fehlgeschlagen: " + e.getMessage();
+            msg = ctx.getString(R.string.toast_send_failed, e.getMessage());
         }
         // Der Dienst läuft in einem eigenen Thread: Toasts nur über den Haupt-Thread zeigen.
         String finalMsg = msg;
