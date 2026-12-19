@@ -250,21 +250,8 @@ public class MainActivity extends Activity {
             addedValue.setText("SMS-Zugriff fehlt");
             return;
         }
-        java.util.Calendar c = java.util.Calendar.getInstance();
-        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        c.set(java.util.Calendar.MINUTE, 0);
-        c.set(java.util.Calendar.SECOND, 0);
-        c.set(java.util.Calendar.MILLISECOND, 0);
-        int n = 0;
-        try (android.database.Cursor cur = getContentResolver().query(
-                android.provider.Telephony.Sms.CONTENT_URI, null,
-                "address = ? AND body LIKE ? AND date >= ?",
-                new String[]{"80112", "%Zusatzvolumen wurde erfolgreich aktiviert%",
-                        String.valueOf(c.getTimeInMillis())}, null)) {
-            if (cur != null) n = cur.getCount();
-        } catch (Exception ignored) {
-        }
-        addedValue.setText(n + " GB (" + n + "× Weiter)");
+        int n = MonitorService.activationCount(this);
+        addedValue.setText(n < 0 ? "…" : n + " GB (" + n + "× Weiter)");
     }
 
     @Override

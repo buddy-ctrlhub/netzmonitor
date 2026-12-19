@@ -1,5 +1,7 @@
 # NetzMonitor
 
+Deutsch · [English](README.en.md) · [العربية](README.ar.md)
+
 Eine kleine Android-App, die dein Mobilfunknetz beobachtet: wie schnell es gerade ist (Download und Upload), wie lange ein Paket zum Server braucht, wie viel du seit dem Neustart gezogen hast. Auf Wunsch schickt sie auch selbst das Wort **„Weiter"** an die o2-Service-Nummer **80112**, wenn das Netz einschläft.
 
 ## Warum es das gibt
@@ -14,7 +16,7 @@ Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und ei
 - **Datenverbrauch** seit dem letzten Neustart (aus Androids `TrafficStats`)
 - **GB-Zähler**: zählt die „Zusatzvolumen aktiviert"-Bestätigungen von 80112 seit Mitternacht
 - **Weiter-Knopf**: schickt „Weiter" an 80112, über die standardmäßige SMS-SIM
-- **Automatik**: schickt selbst, wenn das Netz unter 1,5 Mbps fällt - frühestens alle 15 Minuten
+- **Automatik**: schickt selbst, wenn das Netz unter 1,5 Mbps fällt - erst nach zwei langsamen Messungen, frühestens alle 15 Minuten, bei ausbleibender o2-Bestätigung einmal erneut, und höchstens 4-mal pro Stunde
 - **Hintergrunddienst**: überwacht weiter, auch wenn die App geschlossen ist, mit einer kleinen Benachrichtigung
 
 ## Wie es gebaut ist

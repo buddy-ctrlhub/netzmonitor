@@ -1,0 +1,60 @@
+# NetzMonitor
+
+[Deutsch](README.md) · English · [العربية](README.ar.md)
+
+A small Android app that watches your mobile network: how fast it is right now (download and upload), how long a packet takes to the server, how much you pulled since the last reboot. If you want, it also sends the word **"Weiter"** ("continue") to o2's service number **80112** by itself when the network falls asleep.
+
+## Why it exists
+
+On o2 plans with "Unbegrenzt on demand" (unlimited on demand), the internet is throttled once the high-speed volume runs out, until you book more by texting "Weiter". Each confirmation adds 1 GB. If you need that several times a day, you type it by hand over and over: write the SMS, wait, hope. The app does it for you, but at most every 15 minutes, so it doesn't throw GB at you unasked.
+
+It's deliberately an app without third-party libraries. Two screens and one measuring loop need neither Gradle nor a framework; plain Java against the Android SDK is enough and builds in minutes.
+
+## Features
+
+- **Live values**: download and upload speed, ping
+- **Data usage** since the last reboot (from Android's `TrafficStats`)
+- **GB counter**: counts 80112's "Zusatzvolumen aktiviert" confirmations since midnight
+- **Weiter button**: sends "Weiter" to 80112 over the default SMS SIM
+- **Automation**: sends by itself when the network drops below 1.5 Mbps - after two slow measurements, at most every 15 minutes, one resend if o2 doesn't confirm, and at most 4 sends per hour
+- **Background service**: keeps watching with a small notification even when the app is closed
+
+## How it's built
+
+| Part | Job |
+| --- | --- |
+| `MainActivity` | shows the service's values, the button, the automation switch |
+| `MonitorService` | foreground service with the measuring loop: updates the notification and decides on auto-sends |
+
+Speed is measured with a 1 MB download from `speed.cloudflare.com` and a 256 KB POST for upload (every other round only, to save data). The display shows the median of the last three downloads, otherwise the number jumps too much.
+
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| `SEND_SMS` | the "Weiter" to 80112 |
+| `READ_SMS` | the GB counter from 80112's confirmations |
+| `READ_PHONE_STATE` | show the network type (5G/4G/…) |
+| `FOREGROUND_SERVICE(_DATA_SYNC)` | watching in the background |
+| `POST_NOTIFICATIONS` | the service's notification |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | the speed test |
+
+## Privacy
+
+Everything stays on the device. No accounts, no tracking, no analytics - the only network connection of its own are the speed tests to `speed.cloudflare.com`. The app has nothing to do with o2 or Telefónica; 80112 is just the provider's official service number, which anyone can text or call.
+
+## Building it yourself
+
+You need JDK 17, the Android build tools (`aapt2`, `d8`, `apksigner`) and an `android.jar`. No Gradle, straight from the command line:
+
+1. Compile resources: `aapt2 compile --dir res -o res.zip`
+2. Link: `aapt2 link -I android.jar --manifest AndroidManifest.xml -o base.apk res.zip`
+3. Compile Java: `javac --release 8 -classpath android.jar -d classes $(find java -name '*.java')`
+4. Dex: `d8 --min-api 26 --lib android.jar --output dex $(find classes -name '*.class')`
+5. Pack `classes.dex` into `base.apk` and sign with `apksigner`
+
+`app.properties` holds `versionCode`, `versionName` and `minSdk`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
