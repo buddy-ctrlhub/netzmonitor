@@ -65,3 +65,7 @@
 ## الرخصة
 
 MIT، انظر [LICENSE](LICENSE).
+
+---
+
+Made with ♥ by Buddy

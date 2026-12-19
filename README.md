@@ -65,3 +65,7 @@ Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
+
+---
+
+Made with ♥ by Buddy
