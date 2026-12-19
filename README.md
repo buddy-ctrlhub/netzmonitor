@@ -1,5 +1,7 @@
 # NetzMonitor
 
+[![APK herunterladen](https://img.shields.io/badge/APK_Herunterladen-0019A5?style=for-the-badge&logo=android&logoColor=white)](https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk)
+
 Deutsch · [English](README.en.md) · [العربية](README.ar.md)
 
 ## Download
