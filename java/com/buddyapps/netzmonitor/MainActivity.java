@@ -1,0 +1,309 @@
+package com.buddyapps.netzmonitor;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+
+    private static final int BG = 0xFFF7F7F4;
+    private static final int CARD = 0xFFFFFFFF;
+    private static final int INK = 0xFF16161A;
+    private static final int MUTED = 0xFF6E6E68; // 4.6:1 auf Weiß - der alte Grauton lag unter WCAG 4.5:1
+    private static final int ACCENT = 0xFF0019A5;
+    private static final int LINE = 0xFFE8E8E3;
+
+    private TextView speedValue;
+    private TextView pingValue;
+    private TextView dataValue;
+    private TextView netChip;
+    private TextView addedValue;
+    private TextView upValue;
+    private CheckBox autoBox;
+    private SharedPreferences prefs;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable refresh = new Runnable() {
+        @Override
+        public void run() {
+            set(netChip, MonitorService.net);
+            set(pingValue, MonitorService.ping < 0 ? "…" : MonitorService.ping + " ms");
+            set(speedValue, MonitorService.medianSpeed < 0 ? "…"
+                    : String.format(Locale.GERMANY, "%.2f", MonitorService.medianSpeed));
+            set(upValue, "↑ " + (MonitorService.upSpeed < 0 ? "…"
+                    : String.format(Locale.GERMANY, "%.2f", MonitorService.upSpeed)) + " Mbps");
+            set(dataValue, MonitorService.gb < 0 ? "…"
+                    : String.format(Locale.GERMANY, "%.2f GB", MonitorService.gb));
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    // Only touch a TextView when the text really changed: each setText relayouts otherwise.
+    private static void set(TextView v, String s) {
+        if (!s.contentEquals(v.getText())) v.setText(s);
+    }
+
+    private int dp(float v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private GradientDrawable rounded(int color, float radiusDp, boolean stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        if (stroke) d.setStroke(dp(1), LINE);
+        return d;
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences("netzmonitor", MODE_PRIVATE);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(BG);
+        scroll.setFillViewport(true);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20), dp(28), dp(20), dp(28));
+        scroll.addView(root);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(this);
+        title.setText("NetzMonitor");
+        title.setTextSize(24);
+        title.setTextColor(INK);
+        title.setLetterSpacing(-0.01f);
+        title.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        netChip = new TextView(this);
+        netChip.setText("…");
+        netChip.setTextSize(13);
+        netChip.setTextColor(ACCENT);
+        netChip.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        netChip.setPadding(dp(12), dp(6), dp(12), dp(6));
+        netChip.setBackground(rounded(0x140019A5, 100, false));
+        header.addView(netChip);
+        root.addView(header, matchWrap(dp(0)));
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(20), dp(18), dp(20), dp(18));
+        hero.setBackground(rounded(ACCENT, 20, false));
+        TextView heroLabel = label("GESCHWINDIGKEIT");
+        heroLabel.setTextColor(0x99FFFFFF);
+        hero.addView(heroLabel);
+        LinearLayout speedRow = new LinearLayout(this);
+        speedRow.setOrientation(LinearLayout.HORIZONTAL);
+        speedRow.setGravity(Gravity.BOTTOM);
+        speedValue = new TextView(this);
+        speedValue.setText("–");
+        speedValue.setTextSize(52);
+        speedValue.setTextColor(Color.WHITE);
+        speedValue.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        speedRow.addView(speedValue);
+        TextView unit = new TextView(this);
+        unit.setText(" Mbps ↓");
+        unit.setTextSize(16);
+        unit.setTextColor(0xCCFFFFFF);
+        unit.setPadding(0, 0, 0, dp(10));
+        speedRow.addView(unit);
+        hero.addView(speedRow);
+        upValue = new TextView(this);
+        upValue.setText("↑ – Mbps");
+        upValue.setTextSize(16);
+        upValue.setTextColor(0xCCFFFFFF);
+        upValue.setTypeface(Typeface.MONOSPACE);
+        upValue.setPadding(0, dp(2), 0, 0);
+        hero.addView(upValue);
+        root.addView(hero, matchWrap(dp(16)));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout pingCard = card("PING");
+        pingValue = (TextView) pingCard.getChildAt(1);
+        LinearLayout dataCard = card("VERBRAUCH");
+        dataValue = (TextView) dataCard.getChildAt(1);
+        TextView since = new TextView(this);
+        since.setText("seit Neustart");
+        since.setTextSize(11);
+        since.setTextColor(MUTED);
+        dataCard.addView(since);
+        row.addView(pingCard, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        gap.setMargins(dp(12), 0, 0, 0);
+        row.addView(dataCard, gap);
+        root.addView(row, matchWrap(dp(16)));
+
+        LinearLayout addedCard = card("HINZUGEFÜGT (SEIT 0 UHR)");
+        addedValue = (TextView) addedCard.getChildAt(1);
+        root.addView(addedCard, matchWrap(dp(16)));
+
+        Button sendBtn = new Button(this);
+        sendBtn.setText("„Weiter“ an 80112 senden");
+        sendBtn.setTextSize(17);
+        sendBtn.setTextColor(Color.WHITE);
+        sendBtn.setAllCaps(false);
+        sendBtn.setStateListAnimator(null);
+        GradientDrawable btnShape = rounded(ACCENT, 16, false);
+        sendBtn.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), btnShape, null));
+        sendBtn.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(110).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(160).start();
+                    break;
+            }
+            return false;
+        });
+        sendBtn.setOnClickListener(v -> {
+            if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "SMS-Berechtigung fehlt", Toast.LENGTH_LONG).show();
+                requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
+                return;
+            }
+            MonitorService.sendWeiter(this, false);
+            handler.postDelayed(this::updateAdded, 3000);
+        });
+        root.addView(sendBtn, matchWrap(dp(24)));
+
+        LinearLayout autoCard = new LinearLayout(this);
+        autoCard.setOrientation(LinearLayout.VERTICAL);
+        autoCard.setPadding(dp(20), dp(14), dp(20), dp(14));
+        autoCard.setBackground(rounded(CARD, 20, true));
+        autoBox = new CheckBox(this);
+        autoBox.setText("Automatisch senden bei unter "
+                + String.format(Locale.GERMANY, "%.1f", MonitorService.SLOW_MBPS) + " Mbps");
+        autoBox.setTextSize(16);
+        autoBox.setTextColor(INK);
+        autoBox.setChecked(prefs.getBoolean("auto", false));
+        autoBox.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean("auto", checked).apply();
+            Intent svc = new Intent(this, MonitorService.class);
+            if (checked) startForegroundService(svc);
+            else stopService(svc);
+        });
+        autoCard.addView(autoBox);
+        TextView hint = new TextView(this);
+        hint.setText("Läuft im Hintergrund weiter (kleine Benachrichtigung) – höchstens alle 15 Minuten.");
+        hint.setTextSize(13);
+        hint.setTextColor(MUTED);
+        hint.setLineSpacing(0, 1.4f);
+        hint.setPadding(dp(4), 0, 0, dp(4));
+        autoCard.addView(hint);
+        root.addView(autoCard, matchWrap(dp(16)));
+
+        setContentView(scroll);
+
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.SEND_SMS,
+                    Manifest.permission.READ_SMS,
+                    Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+        if (prefs.getBoolean("auto", false)) {
+            startForegroundService(new Intent(this, MonitorService.class));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.post(refresh);
+        updateAdded();
+    }
+
+    // Counts o2's "Zusatzvolumen aktiviert" confirmations since midnight: 1 GB each.
+    private void updateAdded() {
+        if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            addedValue.setText("SMS-Zugriff fehlt");
+            return;
+        }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        c.set(java.util.Calendar.MINUTE, 0);
+        c.set(java.util.Calendar.SECOND, 0);
+        c.set(java.util.Calendar.MILLISECOND, 0);
+        int n = 0;
+        try (android.database.Cursor cur = getContentResolver().query(
+                android.provider.Telephony.Sms.CONTENT_URI, null,
+                "address = ? AND body LIKE ? AND date >= ?",
+                new String[]{"80112", "%Zusatzvolumen wurde erfolgreich aktiviert%",
+                        String.valueOf(c.getTimeInMillis())}, null)) {
+            if (cur != null) n = cur.getCount();
+        } catch (Exception ignored) {
+        }
+        addedValue.setText(n + " GB (" + n + "× Weiter)");
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(refresh);
+        super.onPause();
+    }
+
+    private LinearLayout.LayoutParams matchWrap(int topMargin) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.topMargin = topMargin;
+        return p;
+    }
+
+    private TextView label(String s) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(12);
+        t.setTextColor(MUTED);
+        t.setLetterSpacing(0.05f);
+        t.setTypeface(Typeface.MONOSPACE);
+        return t;
+    }
+
+    private LinearLayout card(String labelText) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(20), dp(16), dp(20), dp(16));
+        c.setBackground(rounded(CARD, 20, true));
+        c.setMinimumHeight(dp(96));
+        c.addView(label(labelText));
+        TextView value = new TextView(this);
+        value.setText("–");
+        value.setTextSize(24);
+        value.setTextColor(INK);
+        value.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        value.setPadding(0, dp(6), 0, 0);
+        c.addView(value);
+        return c;
+    }
+}
