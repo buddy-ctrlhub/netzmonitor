@@ -2,6 +2,11 @@
 
 [Deutsch](README.md) · English · [العربية](README.ar.md)
 
+## Download
+
+- [Get the latest APK](https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk)
+- [All versions](https://github.com/buddy-ctrlhub/netzmonitor/releases)
+
 A small Android app that watches your mobile network: how fast it is right now (download and upload), how long a packet takes to the server, how much you pulled since the last reboot. If you want, it also sends the word **"Weiter"** ("continue") to o2's service number **80112** by itself when the network falls asleep.
 
 ## Why it exists

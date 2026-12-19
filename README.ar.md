@@ -2,6 +2,11 @@
 
 [Deutsch](README.md) · [English](README.en.md) · العربية
 
+## التنزيل
+
+- [تنزيل أحدث APK](https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk)
+- [كل الإصدارات](https://github.com/buddy-ctrlhub/netzmonitor/releases)
+
 تطبيق أندرويد صغير يراقب شبكة الهاتف المحمول: كم هي سريعة الآن (التنزيل والرفع)، وكم يبلغ زمن الاستجابة ping، وكم استهلكت منذ آخر إعادة تشغيل. وإذا أردت، يرسل بنفسه كلمة **«Weiter»** إلى رقم خدمة o2 **80112** عندما تتباطأ الشبكة.
 
 ## لماذا يوجد

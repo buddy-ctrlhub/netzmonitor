@@ -2,6 +2,11 @@
 
 Deutsch · [English](README.en.md) · [العربية](README.ar.md)
 
+## Download
+
+- [Neueste APK herunterladen](https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk)
+- [Alle Versionen](https://github.com/buddy-ctrlhub/netzmonitor/releases)
+
 Eine kleine Android-App, die dein Mobilfunknetz beobachtet: wie schnell es gerade ist (Download und Upload), wie lange ein Paket zum Server braucht, wie viel du seit dem Neustart gezogen hast. Auf Wunsch schickt sie auch selbst das Wort **„Weiter"** an die o2-Service-Nummer **80112**, wenn das Netz einschläft.
 
 ## Warum es das gibt
