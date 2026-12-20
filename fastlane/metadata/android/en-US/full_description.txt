@@ -1,0 +1,14 @@
+A small network monitor for Android: it shows how fast your mobile connection is right now (download and upload), the ping, and how much data you pulled since the last reboot.
+
+On o2 plans with "Unbegrenzt on demand" the internet is throttled once the high-speed volume runs out, until you book more by texting "Weiter" to 80112. This app watches the running 1 GB block and sends "Weiter" by itself as soon as 789 MB are used - so the connection never sleeps. Each confirmation adds 1 GB. Sends are limited (a few per hour) and one resend goes out if o2 doesn't confirm.
+
+Features:
+- Live download/upload speed and ping, median of the last measurements
+- Data usage since the last reboot
+- GB counter of today's 80112 confirmations
+- Manual "Weiter" button
+- Automation with hourly limit and one resend
+- Clears 80112 SMS popups and warns about unknown messages from 80112
+- Background service with autostart after a reboot
+
+o2 is the only SIM this app uses; nothing is sent anywhere else.

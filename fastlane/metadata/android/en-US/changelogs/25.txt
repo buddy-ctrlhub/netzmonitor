@@ -1,0 +1,4 @@
+- Sendet bei 789 MB des laufenden 1-GB-Blocks (statt 800 MB)
+- Prüft häufiger: 15 s bei eingeschaltetem Bildschirm, 60 s im Standby
+- Räumt 80112-SMS-Popups weg, warnt bei unbekannten 80112-Nachrichten
+- Anzeige in MB statt GB

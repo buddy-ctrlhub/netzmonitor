@@ -1,0 +1,14 @@
+Kleiner Netz-Monitor für Android: zeigt, wie schnell die mobile Verbindung gerade ist (Download und Upload), den Ping und wie viel Daten seit dem letzten Neustart geflossen sind.
+
+Bei o2-Tarifen mit „Unbegrenzt on demand" wird das Internet gedrosselt, sobald das Highspeed-Volumen weg ist – bis man per SMS „Weiter" an 80112 nachbucht. Diese App beobachtet den laufenden 1-GB-Block und schickt selbst „Weiter", sobald 789 MB verbraucht sind. Jede Bestätigung bringt 1 GB dazu. Senden ist begrenzt (einige pro Stunde), und wenn o2 nicht bestätigt, geht einmal eine Wiederholung raus.
+
+Funktionen:
+- Live-Geschwindigkeit und Ping (Median der letzten Messungen)
+- Datenverbrauch seit dem letzten Neustart
+- GB-Zähler der heutigen 80112-Bestätigungen
+- Manueller „Weiter"-Knopf
+- Automatik mit Stundenlimit und einer Wiederholung
+- Räumt 80112-SMS-Popups weg und warnt bei unbekannten Nachrichten von 80112
+- Hintergrunddienst mit Autostart nach Neustart
+
+Die App nutzt nur die o2-SIM; an andere Stellen wird nichts geschickt.
