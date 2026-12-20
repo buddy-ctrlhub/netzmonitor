@@ -13,7 +13,7 @@ A small Android app that watches your mobile network: how fast it is right now (
 
 ## Why it exists
 
-On o2 plans with "Unbegrenzt on demand" (unlimited on demand), the internet is throttled once the high-speed volume runs out, until you book more by texting "Weiter". Each confirmation adds 1 GB. If you need that several times a day, you type it by hand over and over: write the SMS, wait, hope. The app does it for you, but at most every 15 minutes, so it doesn't throw GB at you unasked.
+On o2 plans with "Unbegrenzt on demand" (unlimited on demand), the internet is throttled once the high-speed volume runs out, until you book more by texting "Weiter". Each confirmation adds 1 GB. If you need that several times a day, you type it by hand over and over: write the SMS, wait, hope. The app does it for you: it checks every 15 seconds how much of the running 1 GB block is used and sends "Weiter" as soon as 789 MB are gone.
 
 It's deliberately an app without third-party libraries. Two screens and one measuring loop need neither Gradle nor a framework; plain Java against the Android SDK is enough and builds in minutes.
 
@@ -23,7 +23,8 @@ It's deliberately an app without third-party libraries. Two screens and one meas
 - **Data usage** since the last reboot (from Android's `TrafficStats`)
 - **GB counter**: counts 80112's "Zusatzvolumen aktiviert" confirmations since midnight
 - **Weiter button**: sends "Weiter" to 80112 over the default SMS SIM
-- **Automation**: sends by itself when the network drops below 1.5 Mbps - after two slow measurements, at most every 15 minutes, one resend if o2 doesn't confirm, and at most 4 sends per hour
+- **Automation**: sends by itself once 789 MB of the running block are used - or when the network drops below 1.5 Mbps (after two slow measurements). If o2 doesn't confirm, one resend goes out; after a confirmation the next block starts right away.
+- **80112 popups**: clears 80112's SMS notifications automatically; unknown messages from 80112 are reported by the app as a warning
 - **Background service**: keeps watching with a small notification even when the app is closed
 
 ## How it's built
@@ -31,9 +32,10 @@ It's deliberately an app without third-party libraries. Two screens and one meas
 | Part | Job |
 | --- | --- |
 | `MainActivity` | shows the service's values, the button, the automation switch |
-| `MonitorService` | foreground service with the measuring loop: updates the notification and decides on auto-sends |
+| `MonitorService` | foreground service with the loop: checks the block usage every 15 seconds, measures speed regularly and decides on auto-sends |
+| `SmsNotifyListener` | removes 80112's SMS popups from the status bar and warns about unknown 80112 messages |
 
-Speed is measured with a 1 MB download from `speed.cloudflare.com` and a 256 KB POST for upload (every other round only, to save data). The display shows the median of the last three downloads, otherwise the number jumps too much.
+Speed is measured with a 400 KB download from `speed.cloudflare.com` and a 128 KB POST for upload (every fourth round only, to save data). The display shows the median of the last three downloads, otherwise the number jumps too much.
 
 ## Permissions
 
@@ -44,6 +46,7 @@ Speed is measured with a 1 MB download from `speed.cloudflare.com` and a 256 KB 
 | `READ_PHONE_STATE` | show the network type (5G/4G/…) |
 | `FOREGROUND_SERVICE(_DATA_SYNC)` | watching in the background |
 | `POST_NOTIFICATIONS` | the service's notification |
+| Notification access | clear 80112's popups and report unknown messages |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | the speed test |
 
 ## Privacy

@@ -13,8 +13,8 @@
     <string name="err_sms_access">لا وصول إلى الرسائل النصية</string>
     <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
     <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
-    <string name="auto_check">تعبئة تلقائية (عند 0.78 غيغابايت أو شبكة بطيئة)</string>
-    <string name="auto_hint">ترسل «Weiter» إلى 80112 عند استهلاك 0.78 غيغابايت من الكتلة – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. مرة كل 15 دقيقة على الأكثر.</string>
+    <string name="auto_check">تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
+    <string name="auto_hint">تفحص كل 15 ثانية. عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. وإعادة إرسال واحدة إن لم تؤكد o2.</string>
     <string name="update_title">يتوفر تحديث</string>
     <string name="update_msg">صدر NetzMonitor %1$d – لديك %2$d.</string>
     <string name="update_open">إلى صفحة التنزيل</string>
@@ -30,14 +30,21 @@
     <string name="toast_sent_auto">تلقائيًا: أُرسلت «Weiter» إلى 80112</string>
     <string name="toast_send_failed">فشل الإرسال: %1$s</string>
     <string name="label_block">كتلة 1 غيغابايت الحالية</string>
-    <string name="block_fmt">%1$s غيغابايت من 1.00</string>
-    <string name="block_hint">عند 0.78 غيغابايت تُرسل «Weiter» إلى 80112 تلقائيًا.</string>
-    <string name="notif_block"> · %1$s/1 غيغا</string>
+    <string name="block_fmt">%1$s ميغابايت من 1024</string>
+    <string name="block_hint">عند 789 ميغابايت تُرسل «Weiter» إلى 80112 تلقائيًا.</string>
+    <string name="notif_block"> · %1$s/1024 ميغا</string>
     <string name="action_wlan">واي فاي مفعّل – لا إجراء</string>
     <string name="action_confirmed">أكّدت o2: كتلة 1 غيغابايت جديدة تعمل</string>
-    <string name="action_wait">وصلت 0.78 غيغابايت – انتظار موعد الإرسال التالي</string>
+    <string name="action_wait">وصلت 789 ميغابايت – انتظار موعد الإرسال التالي</string>
     <string name="action_ok">كل شيء على ما يرام</string>
-    <string name="reason_volume">استُهلكت 0.78 غيغابايت من الكتلة</string>
+    <string name="reason_volume">استُهلكت 789 ميغابايت من الكتلة</string>
     <string name="reason_slow">الشبكة بطيئة جدًا</string>
     <string name="reason_no_confirm">لا تأكيد من o2 – أُعيد الإرسال</string>
+    <string name="notify_btn_off">إخفاء إشعارات 80112 (منح الوصول)</string>
+    <string name="notify_btn_on">وصول الإشعارات مفعّل ✓</string>
+    <string name="notify_toast_on">مسموح مسبقًا</string>
+    <string name="alert_channel">رسالة غير معروفة من 80112</string>
+    <string name="alert_channel_desc">تُبلغ عن رسائل 80112 التي لا تعرفها التطبيق</string>
+    <string name="alert_title">رسالة غير معروفة من 80112</string>
+    <string name="unknown_fmt">رسالة غير معروفة من 80112: %1$s</string>
 </resources>

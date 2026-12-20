@@ -42,7 +42,9 @@ public class MainActivity extends Activity {
     private TextView addedCaption;
     private TextView blockValue;
     private TextView lastValue;
+    private TextView unknownValue;
     private TextView upValue;
+    private Button notifyBtn;
     private CheckBox autoBox;
     private SharedPreferences prefs;
 
@@ -60,10 +62,14 @@ public class MainActivity extends Activity {
                     : String.format(Locale.GERMANY, "%.2f GB", MonitorService.gb));
             set(blockValue, MonitorService.blockMb < 0 ? "…"
                     : getString(R.string.block_fmt,
-                    String.format(Locale.GERMANY, "%.2f", MonitorService.blockMb)));
+                    String.format(Locale.GERMANY, "%.0f", MonitorService.blockMb)));
             String action = MonitorService.lastAction;
             String sms = prefs.getString("smsResult", "");
             set(lastValue, action + (sms.isEmpty() ? "" : " · " + sms));
+            String unknown = prefs.getString("lastUnknown", "");
+            set(unknownValue, unknown.isEmpty() ? ""
+                    : getString(R.string.unknown_fmt, unknown));
+            unknownValue.setVisibility(unknown.isEmpty() ? ViewGroup.GONE : ViewGroup.VISIBLE);
             handler.postDelayed(this, 1000);
         }
     };
@@ -192,6 +198,13 @@ public class MainActivity extends Activity {
         lastValue.setTextColor(ACCENT);
         lastValue.setPadding(0, dp(8), 0, 0);
         blockCard.addView(lastValue);
+        unknownValue = new TextView(this);
+        unknownValue.setTextSize(13);
+        unknownValue.setTextColor(0xFFB3261E);
+        unknownValue.setLineSpacing(0, 1.3f);
+        unknownValue.setPadding(0, dp(8), 0, 0);
+        unknownValue.setVisibility(ViewGroup.GONE);
+        blockCard.addView(unknownValue);
         root.addView(blockCard, matchWrap(dp(16)));
 
         Button sendBtn = new Button(this);
@@ -250,6 +263,24 @@ public class MainActivity extends Activity {
         hint.setPaddingRelative(dp(4), 0, 0, dp(4));
         autoCard.addView(hint);
         root.addView(autoCard, matchWrap(dp(16)));
+
+        // Ohne diesen Zugriff kann die App die 80112-Popups nicht wegräumen.
+        notifyBtn = new Button(this);
+        notifyBtn.setTextSize(15);
+        notifyBtn.setTextColor(ACCENT);
+        notifyBtn.setAllCaps(false);
+        notifyBtn.setStateListAnimator(null);
+        notifyBtn.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
+                rounded(CARD, 16, true), null));
+        notifyBtn.setOnClickListener(v -> {
+            if (SmsNotifyListener.enabled(this)) {
+                Toast.makeText(this, R.string.notify_toast_on, Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            }
+        });
+        root.addView(notifyBtn, matchWrap(dp(8)));
+        refreshNotifyBtn();
 
         // Damit Samsung den Hintergrunddienst nicht im Akku-Sparmodus beendet.
         Button battery = new Button(this);
@@ -325,8 +356,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshNotifyBtn();
         handler.post(refresh);
         updateAdded();
+    }
+
+    // Zeigt am Knopf, ob die 80112-Popups schon weggeräumt werden dürfen.
+    private void refreshNotifyBtn() {
+        if (notifyBtn == null) return;
+        notifyBtn.setText(SmsNotifyListener.enabled(this)
+                ? R.string.notify_btn_on : R.string.notify_btn_off);
     }
 
     private void updateAdded() {

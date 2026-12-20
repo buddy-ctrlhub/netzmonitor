@@ -28,21 +28,24 @@ import java.util.Locale;
 
 /**
  * Läuft im Hintergrund und hält das o2-Datenvolumen am Leben: sobald im
- * aktuellen 1-GB-Block 0,78 GB verbraucht sind, geht „Weiter“ an 80112.
+ * aktuellen 1-GB-Block 789 MB verbraucht sind, geht „Weiter“ an 80112.
  * Als Sicherheitsnetz zusätzlich: wird das Netz plötzlich sehr langsam,
  * wird ebenfalls gesendet. Der 1-GB-Block startet neu, sobald o2 die
  * Bestätigung („Das Zusatzvolumen wurde erfolgreich aktiviert“) schickt.
+ *
+ * Der Verbrauch und die Bestätigung werden alle 15 Sekunden geprüft (im
+ * Standby jede Minute); der Speed-Test läuft seltener, weil er Daten kostet.
  */
 public class MonitorService extends Service {
 
     static final String SMS_NUMBER = "80112";
     static final String SMS_TEXT = "Weiter";
     static final double SLOW_MBPS = 1.5;
-    /** Ab so viel Verbrauch im Block wird nachgebucht (0,78 GB von 1 GB). */
-    static final long BLOCK_BYTES = 799L * 1024 * 1024;
+    /** Ab so viel Verbrauch im Block wird nachgebucht (789 MB von 1 GB). */
+    static final long BLOCK_BYTES = 789L * 1024 * 1024;
     private static final long MIN_GAP_MS = 15 * 60 * 1000L;
     private static final long RESEND_AFTER_MS = 3 * 60 * 1000L;
-    private static final int MAX_SENDS_PER_HOUR = 4;
+    private static final int MAX_SENDS_PER_HOUR = 8;
     private static final String CHANNEL = "monitor";
     private static final int NOTIF_ID = 1;
 
@@ -59,8 +62,6 @@ public class MonitorService extends Service {
     private final ArrayDeque<Double> speeds = new ArrayDeque<>();
     private SharedPreferences prefs;
     private int lowStreak = 0;
-    private boolean resendDone = false;
-    private boolean justSent = false;
 
     @Override
     public void onCreate() {
@@ -95,31 +96,43 @@ public class MonitorService extends Service {
 
     private void loop() {
         int tick = 0;
+        long lastMeasure = 0;
+        double lastSpeed = -1;
         while (running) {
+            boolean fresh = false;
             try {
-                long p = measurePing();
-                double s = measureSpeed();
-                // Upload nur jede vierte Runde - jede Messung kostet Daten.
-                if (tick++ % 4 == 0) upSpeed = measureUpload();
-                if (s >= 0) {
-                    speeds.addLast(s);
-                    if (speeds.size() > 3) speeds.removeFirst();
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                boolean interactive = pm != null && pm.isInteractive();
+                long now = System.currentTimeMillis();
+                // Speed-Test seltener als die Volumen-Prüfung: er kostet Daten.
+                long measureEvery = interactive ? 60000 : 300000;
+                if (lastMeasure == 0 || now - lastMeasure >= measureEvery) {
+                    long p = measurePing();
+                    double s = measureSpeed();
+                    // Upload nur jede vierte Messung - jede Messung kostet Daten.
+                    if (tick++ % 4 == 0) upSpeed = measureUpload();
+                    if (s >= 0) {
+                        speeds.addLast(s);
+                        if (speeds.size() > 3) speeds.removeFirst();
+                    }
+                    Double[] a = speeds.toArray(new Double[0]);
+                    Arrays.sort(a);
+                    ping = p;
+                    medianSpeed = a.length == 0 ? -1 : a[a.length / 2];
+                    lastSpeed = s;
+                    lastMeasure = System.currentTimeMillis();
+                    fresh = true;
                 }
-                Double[] a = speeds.toArray(new Double[0]);
-                Arrays.sort(a);
-                double med = a.length == 0 ? -1 : a[a.length / 2];
-                ping = p;
-                medianSpeed = med;
                 gb = mobileBytes() / 1073741824.0;
                 net = networkType();
-                autoRule(s);
-                String text = med < 0 ? getString(R.string.notif_measuring)
+                autoRule(fresh, lastSpeed);
+                String text = medianSpeed < 0 ? getString(R.string.notif_measuring)
                         : getString(R.string.notif_stats,
-                                String.format(Locale.GERMANY, "%.2f", med), String.valueOf(p),
+                                String.format(Locale.GERMANY, "%.2f", medianSpeed), String.valueOf(ping),
                                 String.format(Locale.GERMANY, "%.2f", gb));
                 if (blockMb >= 0) {
                     text += getString(R.string.notif_block,
-                            String.format(Locale.GERMANY, "%.2f", blockMb));
+                            String.format(Locale.GERMANY, "%.0f", blockMb));
                 }
                 ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
                         .notify(NOTIF_ID, notification(text));
@@ -127,25 +140,31 @@ public class MonitorService extends Service {
                 // Eine kaputte Runde darf die Überwachung nie beenden.
             }
             try {
-                // Bildschirm aus: seltener messen, das spart Akku und Daten.
-                boolean interactive = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
-                long wait = interactive ? 60000 : 600000;
-                if (justSent) {
-                    // Nach dem Senden schneller nachsehen, ob o2 bestätigt hat.
-                    wait = 20000;
-                    justSent = false;
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                boolean interactive = pm != null && pm.isInteractive();
+                // Nach dem Senden schnell nachsehen, ob o2 bestätigt hat.
+                long pending = prefs.getLong("pendingSend", 0);
+                long wait;
+                if (pending > 0 && System.currentTimeMillis() - pending < 5 * 60 * 1000L) {
+                    wait = 10000;
+                } else {
+                    wait = interactive ? 15000 : 60000;
                 }
                 Thread.sleep(wait);
-            } catch (InterruptedException e) { return; }
+            } catch (InterruptedException e) {
+                return;
+            }
         }
     }
 
     /**
      * Zwei Regeln, in dieser Reihenfolge:
-     * 1. Volumen: 0,78 GB im laufenden Block verbraucht -> „Weiter“.
+     * 1. Volumen: 789 MB im laufenden Block verbraucht -> „Weiter“.
      * 2. Sicherheitsnetz: Netz zweimal hintereinander unter 1,5 Mbps -> „Weiter“.
+     * Die Volumen-Prüfung läuft bei jedem Durchgang, die Geschwindigkeitsregel
+     * nur, wenn gerade wirklich gemessen wurde.
      */
-    private void autoRule(double s) {
+    private void autoRule(boolean freshSpeed, double s) {
         if (!prefs.getBoolean("auto", false)) return;
         long now = System.currentTimeMillis();
         if (!isMobile()) {
@@ -162,16 +181,18 @@ public class MonitorService extends Service {
             if (confirmedSince(pending)) {
                 blockStart = bytes;
                 prefs.edit().putLong("blockStart", blockStart).putLong("blockAt", now)
-                        .putLong("pendingSend", 0)
+                        .putLong("pendingSend", 0).putLong("lastConfirm", now)
+                        .putLong("resendFor", 0)
                         .putInt("blocks", prefs.getInt("blocks", 0) + 1).apply();
                 lastAction = getString(R.string.action_confirmed);
-            } else if (!resendDone && now - pending > RESEND_AFTER_MS) {
+            } else if (now - pending > RESEND_AFTER_MS
+                    && prefs.getLong("resendFor", 0) != pending) {
                 // Keine Bestätigung: einmal erneut senden.
-                resendDone = true;
-                if (canSend(now)) {
-                    send(now, getString(R.string.reason_no_confirm));
+                if (canSend(now, true)) {
+                    send(now, getString(R.string.reason_no_confirm), true);
                     return;
                 }
+                prefs.edit().putLong("resendFor", pending).apply();
             }
         }
 
@@ -183,10 +204,10 @@ public class MonitorService extends Service {
         long used = bytes - blockStart;
         blockMb = used / 1048576.0;
 
-        // 2) Volumen-Regel: 0,78 GB erreicht.
+        // 2) Volumen-Regel: 789 MB erreicht.
         if (used >= BLOCK_BYTES) {
-            if (canSend(now)) {
-                send(now, getString(R.string.reason_volume));
+            if (canSend(now, false)) {
+                send(now, getString(R.string.reason_volume), false);
                 return;
             }
             lastAction = getString(R.string.action_wait);
@@ -194,10 +215,12 @@ public class MonitorService extends Service {
         }
 
         // 3) Sicherheitsnetz Geschwindigkeit.
-        lowStreak = (s < SLOW_MBPS) ? lowStreak + 1 : 0;
+        if (freshSpeed) {
+            lowStreak = (s >= 0 && s < SLOW_MBPS) ? lowStreak + 1 : 0;
+        }
         if (lowStreak >= 2) {
-            if (canSend(now)) {
-                send(now, getString(R.string.reason_slow));
+            if (canSend(now, false)) {
+                send(now, getString(R.string.reason_slow), false);
             } else {
                 lastAction = getString(R.string.action_wait);
             }
@@ -206,10 +229,17 @@ public class MonitorService extends Service {
         }
     }
 
-    /** Höchstens alle 15 Minuten und höchstens 4-mal pro Stunde. */
-    private boolean canSend(long now) {
+    /**
+     * Höchstens alle 15 Minuten und höchstens 8-mal pro Stunde. Ist seit der
+     * letzten SMS eine o2-Bestätigung gekommen, ist der neue Block voll und
+     * darf sofort nachgebucht werden - auch früher als nach 15 Minuten.
+     * Der eine Wiederholungsversuch (3 Minuten) umgeht den Mindestabstand.
+     */
+    private boolean canSend(long now, boolean resend) {
         long last = prefs.getLong("lastSend", 0);
-        if (last > 0 && now - last < MIN_GAP_MS) return false;
+        long lastConfirm = prefs.getLong("lastConfirm", 0);
+        boolean confirmedSinceSend = lastConfirm > 0 && lastConfirm >= last;
+        if (!resend && !confirmedSinceSend && last > 0 && now - last < MIN_GAP_MS) return false;
         long hourStart = prefs.getLong("hourStart", 0);
         int hourCount = prefs.getInt("hourCount", 0);
         if (now - hourStart > 3600000L) {
@@ -219,21 +249,23 @@ public class MonitorService extends Service {
         return hourCount < MAX_SENDS_PER_HOUR;
     }
 
-    private void send(long now, String reason) {
+    private void send(long now, String reason, boolean resend) {
         long hourStart = prefs.getLong("hourStart", 0);
         int hourCount = prefs.getInt("hourCount", 0);
         if (now - hourStart > 3600000L) {
             hourStart = now;
             hourCount = 0;
         }
-        resendDone = false;
-        justSent = true;
         lowStreak = 0;
-        prefs.edit()
+        SharedPreferences.Editor edit = prefs.edit()
                 .putLong("hourStart", hourStart).putInt("hourCount", hourCount + 1)
-                .putLong("lastSend", now).putLong("lastAuto", now)
-                .putLong("pendingSend", now)
-                .apply();
+                .putLong("lastSend", now).putLong("lastAuto", now);
+        // Die Wiederholung hält am ursprünglichen Sendezeitpunkt fest, damit
+        // eine verspätete Bestätigung noch als Bestätigung erkannt wird.
+        long pending = prefs.getLong("pendingSend", 0);
+        if (!resend || pending == 0) edit.putLong("pendingSend", now);
+        if (resend) edit.putLong("resendFor", pending > 0 ? pending : now);
+        edit.apply();
         // Ohne SMS-Leserecht können wir o2 nicht abfragen: dann zählt der
         // Block einfach ab dem Sendezeitpunkt neu.
         if (activationCount(this) < 0) {
@@ -296,7 +328,7 @@ public class MonitorService extends Service {
             NetworkInfo ni = cm.getActiveNetworkInfo();
             if (ni == null || !ni.isConnected()) return getString(R.string.net_offline);
             if (ni.getType() != ConnectivityManager.TYPE_MOBILE) return getString(R.string.net_wlan);
-            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
             switch (tm.getDataNetworkType()) {
                 case TelephonyManager.NETWORK_TYPE_NR: return "5G";
                 case TelephonyManager.NETWORK_TYPE_LTE: return "4G";

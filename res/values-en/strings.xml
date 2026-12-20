@@ -13,8 +13,8 @@
     <string name="err_sms_access">No SMS access</string>
     <string name="btn_send_weiter">Send “Weiter” to 80112</string>
     <string name="err_sms_permission">SMS permission missing</string>
-    <string name="auto_check">Top up automatically (at 0.78 GB or slow network)</string>
-    <string name="auto_hint">Sends “Weiter” to 80112 once 0.78 GB of the block are used – or when the network drops below 1.5 Mbps. At most every 15 minutes.</string>
+    <string name="auto_check">Top up automatically (at 789 MB or slow network)</string>
+    <string name="auto_hint">Checks every 15 seconds. Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops below 1.5 Mbps. One resend if o2 does not confirm.</string>
     <string name="update_title">Update available</string>
     <string name="update_msg">NetzMonitor %1$d is out – you have %2$d.</string>
     <string name="update_open">To download page</string>
@@ -30,14 +30,21 @@
     <string name="toast_sent_auto">Automatic: “Weiter” sent to 80112</string>
     <string name="toast_send_failed">Sending failed: %1$s</string>
     <string name="label_block">CURRENT 1 GB BLOCK</string>
-    <string name="block_fmt">%1$s GB of 1.00 GB</string>
-    <string name="block_hint">At 0.78 GB “Weiter” is sent to 80112 automatically.</string>
-    <string name="notif_block"> · %1$s/1 GB</string>
+    <string name="block_fmt">%1$s MB of 1024 MB</string>
+    <string name="block_hint">At 789 MB “Weiter” is sent to 80112 automatically.</string>
+    <string name="notif_block"> · %1$s/1024 MB</string>
     <string name="action_wlan">Wi-Fi active – nothing to do</string>
     <string name="action_confirmed">o2 confirmed: new 1 GB block running</string>
-    <string name="action_wait">0.78 GB reached – waiting for the next send slot</string>
+    <string name="action_wait">789 MB reached – waiting for the next send slot</string>
     <string name="action_ok">all good</string>
-    <string name="reason_volume">0.78 GB used in the block</string>
+    <string name="reason_volume">789 MB used in the block</string>
     <string name="reason_slow">network too slow</string>
     <string name="reason_no_confirm">no o2 confirmation – sent again</string>
+    <string name="notify_btn_off">Hide 80112 notifications (grant access)</string>
+    <string name="notify_btn_on">Notification access active ✓</string>
+    <string name="notify_toast_on">Already allowed</string>
+    <string name="alert_channel">Unknown 80112 message</string>
+    <string name="alert_channel_desc">Reports messages from 80112 that the app does not know</string>
+    <string name="alert_title">Unknown message from 80112</string>
+    <string name="unknown_fmt">Unknown 80112 message: %1$s</string>
 </resources>
