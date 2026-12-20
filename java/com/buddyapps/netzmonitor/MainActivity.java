@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
     private TextView netChip;
     private TextView addedValue;
     private TextView addedCaption;
+    private TextView blockValue;
+    private TextView lastValue;
     private TextView upValue;
     private CheckBox autoBox;
     private SharedPreferences prefs;
@@ -56,6 +58,12 @@ public class MainActivity extends Activity {
                     : String.format(Locale.GERMANY, "%.2f", MonitorService.upSpeed)));
             set(dataValue, MonitorService.gb < 0 ? "…"
                     : String.format(Locale.GERMANY, "%.2f GB", MonitorService.gb));
+            set(blockValue, MonitorService.blockMb < 0 ? "…"
+                    : getString(R.string.block_fmt,
+                    String.format(Locale.GERMANY, "%.2f", MonitorService.blockMb)));
+            String action = MonitorService.lastAction;
+            String sms = prefs.getString("smsResult", "");
+            set(lastValue, action + (sms.isEmpty() ? "" : " · " + sms));
             handler.postDelayed(this, 1000);
         }
     };
@@ -170,6 +178,21 @@ public class MainActivity extends Activity {
         addedCaption.setTextColor(MUTED);
         addedCard.addView(addedCaption);
         root.addView(addedCard, matchWrap(dp(16)));
+
+        LinearLayout blockCard = card(getString(R.string.label_block));
+        blockValue = (TextView) blockCard.getChildAt(1);
+        TextView blockHint = new TextView(this);
+        blockHint.setText(getString(R.string.block_hint));
+        blockHint.setTextSize(11);
+        blockHint.setTextColor(MUTED);
+        blockCard.addView(blockHint);
+        lastValue = new TextView(this);
+        lastValue.setText("–");
+        lastValue.setTextSize(13);
+        lastValue.setTextColor(ACCENT);
+        lastValue.setPadding(0, dp(8), 0, 0);
+        blockCard.addView(lastValue);
+        root.addView(blockCard, matchWrap(dp(16)));
 
         Button sendBtn = new Button(this);
         sendBtn.setText(getString(R.string.btn_send_weiter));

@@ -13,8 +13,8 @@
     <string name="err_sms_access">SMS-Zugriff fehlt</string>
     <string name="btn_send_weiter">„Weiter“ an 80112 senden</string>
     <string name="err_sms_permission">SMS-Berechtigung fehlt</string>
-    <string name="auto_check">Automatisch senden bei unter %1$s Mbps</string>
-    <string name="auto_hint">Läuft im Hintergrund weiter (kleine Benachrichtigung) – höchstens alle 15 Minuten.</string>
+    <string name="auto_check">Automatisch nachbuchen (bei 0,78 GB oder langsamem Netz)</string>
+    <string name="auto_hint">Sendet „Weiter“ an 80112, sobald 0,78 GB im Block verbraucht sind – oder wenn das Netz unter 1,5 Mbps fällt. Höchstens alle 15 Minuten.</string>
     <string name="update_title">Update verfügbar</string>
     <string name="update_msg">NetzMonitor %1$d ist da – du hast %2$d.</string>
     <string name="update_open">Zur Download-Seite</string>
@@ -29,4 +29,15 @@
     <string name="toast_sent">„Weiter“ an 80112 gesendet</string>
     <string name="toast_sent_auto">Automatisch: „Weiter“ an 80112 gesendet</string>
     <string name="toast_send_failed">Senden fehlgeschlagen: %1$s</string>
+    <string name="label_block">AKTUELLER 1-GB-BLOCK</string>
+    <string name="block_fmt">%1$s GB von 1,00 GB</string>
+    <string name="block_hint">Bei 0,78 GB geht automatisch „Weiter“ an 80112.</string>
+    <string name="notif_block"> · %1$s/1 GB</string>
+    <string name="action_wlan">WLAN aktiv – keine Aktion</string>
+    <string name="action_confirmed">o2 hat bestätigt: neuer 1-GB-Block läuft</string>
+    <string name="action_wait">0,78 GB erreicht – warte auf den nächsten Sendezeitpunkt</string>
+    <string name="action_ok">alles im grünen Bereich</string>
+    <string name="reason_volume">0,78 GB im Block verbraucht</string>
+    <string name="reason_slow">Netz zu langsam</string>
+    <string name="reason_no_confirm">keine o2-Bestätigung – erneut gesendet</string>
 </resources>
