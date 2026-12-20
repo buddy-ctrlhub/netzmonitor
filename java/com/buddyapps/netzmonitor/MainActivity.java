@@ -228,6 +228,28 @@ public class MainActivity extends Activity {
         autoCard.addView(hint);
         root.addView(autoCard, matchWrap(dp(16)));
 
+        // Damit Samsung den Hintergrunddienst nicht im Akku-Sparmodus beendet.
+        Button battery = new Button(this);
+        battery.setText("Dauerbetrieb erlauben (Akku-Optimierung aus)");
+        battery.setTextSize(15);
+        battery.setTextColor(ACCENT);
+        battery.setAllCaps(false);
+        battery.setStateListAnimator(null);
+        battery.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
+                rounded(CARD, 16, true), null));
+        battery.setOnClickListener(v -> {
+            android.os.PowerManager pm =
+                    (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                Toast.makeText(this, "Ist schon ausgeschaltet", Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent(
+                        android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            }
+        });
+        root.addView(battery, matchWrap(dp(8)));
+
         setContentView(scroll);
 
         if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED

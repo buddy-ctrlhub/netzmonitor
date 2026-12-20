@@ -118,7 +118,11 @@ public class MonitorService extends Service {
             } catch (Throwable t) {
                 // Eine kaputte Runde darf die Überwachung nie beenden.
             }
-            try { Thread.sleep(30000); } catch (InterruptedException e) { return; }
+            try {
+                // Bildschirm aus: seltener messen, das spart Akku.
+                boolean interactive = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
+                Thread.sleep(interactive ? 30000 : 300000);
+            } catch (InterruptedException e) { return; }
         }
     }
 
@@ -256,15 +260,28 @@ public class MonitorService extends Service {
     static void sendWeiter(Context ctx, boolean automatic) {
         String msg;
         try {
+            if (!automatic) {
+                // Spam-Schutz: höchstens eine manuelle SMS pro Minute.
+                SharedPreferences p = ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);
+                long now = System.currentTimeMillis();
+                if (now - p.getLong("lastManual", 0) < 60000L) {
+                    postToast(ctx, "Bitte kurz warten – gerade wurde schon gesendet");
+                    return;
+                }
+                p.edit().putLong("lastManual", now).apply();
+            }
             SmsManager.getDefault().sendTextMessage(SMS_NUMBER, null, SMS_TEXT, null, null);
             msg = ctx.getString(automatic ? R.string.toast_sent_auto : R.string.toast_sent);
         } catch (Exception e) {
             msg = ctx.getString(R.string.toast_send_failed, e.getMessage());
         }
         // Der Dienst läuft in einem eigenen Thread: Toasts nur über den Haupt-Thread zeigen.
-        String finalMsg = msg;
+        postToast(ctx, msg);
+    }
+
+    private static void postToast(Context ctx, String msg) {
         new android.os.Handler(android.os.Looper.getMainLooper())
-                .post(() -> Toast.makeText(ctx, finalMsg, Toast.LENGTH_LONG).show());
+                .post(() -> Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show());
     }
 
     @Override
