@@ -51,19 +51,19 @@
 
 ## الخصوصية
 
-كل شيء يبقى على الجهاز. لا حسابات، لا تتبع، ولا تحليلات - اتصال الشبكة الوحيد الذي يجريه التطبيق هو اختبارات السرعة مع `speed.cloudflare.com`. لا علاقة للتطبيق بشركة o2 أو Telefónica؛ فـ 80112 مجرد رقم الخدمة الرسمي للمزوّد، ويمكن لأي شخص مراسلته أو الاتصال به.
+كل شيء يبقى على الجهاز. لا حسابات، لا تتبع، ولا تحليلات - اتصالات الشبكة الوحيدة هي القياسات (`speed.cloudflare.com` وبينغ إلى `1.1.1.1`) وفحص الإصدار عند التشغيل (`raw.githubusercontent.com`). لا علاقة للتطبيق بشركة o2 أو Telefónica؛ فـ 80112 مجرد رقم الخدمة الرسمي للمزوّد، ويمكن لأي شخص مراسلته أو الاتصال به.
 
 ## بناؤه بنفسك
 
 تحتاج JDK 17 وأدوات بناء أندرويد (`aapt2`، `d8`، `apksigner`) وملف `android.jar`. بلا Gradle، مباشرة من سطر الأوامر:
 
 1. ترجمة الموارد: `aapt2 compile --dir res -o res.zip`
-2. الربط: `aapt2 link -I android.jar --manifest AndroidManifest.xml -o base.apk res.zip`
-3. ترجمة جافا: `javac --release 8 -classpath android.jar -d classes $(find java -name '*.java')`
+2. الربط (ينشئ `gen/R.java` للخطوة 3): `aapt2 link -I android.jar --manifest AndroidManifest.xml --java gen -o base.apk --min-sdk-version 26 --target-sdk-version 36 --version-code 25 --version-name 3.4 res.zip`
+3. ترجمة جافا: `javac --release 8 -classpath android.jar -d classes $(find java gen -name '*.java')`
 4. التحويل إلى dex: `d8 --min-api 26 --lib android.jar --output dex $(find classes -name '*.class')`
 5. ضمّ `classes.dex` إلى `base.apk` وتوقيعه بـ `apksigner`
 
-ملف `app.properties` يحتوي `versionCode` و`versionName` و`minSdk`.
+ملف `app.properties` يحتوي `versionCode` و`versionName` و`minSdk` – تُمرَّر كأعلام في الخطوة 2.
 
 ## الرخصة
 

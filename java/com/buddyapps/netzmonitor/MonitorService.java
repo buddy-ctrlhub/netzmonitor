@@ -128,7 +128,8 @@ public class MonitorService extends Service {
                 autoRule(fresh, lastSpeed);
                 String text = medianSpeed < 0 ? getString(R.string.notif_measuring)
                         : getString(R.string.notif_stats,
-                                String.format(Locale.GERMANY, "%.2f", medianSpeed), String.valueOf(ping),
+                                String.format(Locale.GERMANY, "%.2f", medianSpeed),
+                                ping < 0 ? "…" : String.valueOf(ping),
                                 String.format(Locale.GERMANY, "%.2f", gb));
                 if (blockMb >= 0) {
                     text += getString(R.string.notif_block,
@@ -165,15 +166,23 @@ public class MonitorService extends Service {
      * nur, wenn gerade wirklich gemessen wurde.
      */
     private void autoRule(boolean freshSpeed, double s) {
-        if (!prefs.getBoolean("auto", false)) return;
         long now = System.currentTimeMillis();
-        if (!isMobile()) {
-            lastAction = getString(R.string.action_wlan);
-            return;
-        }
         long bytes = mobileBytes();
         long blockStart = prefs.getLong("blockStart", 0);
         if (bytes < blockStart) blockStart = bytes;   // Neustart: Zähler war weg
+
+        // Ohne bekannten Block-Start (erster Start) ab jetzt zählen.
+        if (blockStart == 0) {
+            blockStart = bytes;
+            prefs.edit().putLong("blockStart", blockStart).putLong("blockAt", now).apply();
+        }
+        // Die Block-Anzeige läuft auch ohne Automatik; gesendet wird nur mit ihr.
+        boolean auto = prefs.getBoolean("auto", false);
+        if (!auto || !isMobile()) {
+            blockMb = (bytes - blockStart) / 1048576.0;
+            if (auto) lastAction = getString(R.string.action_wlan);
+            return;
+        }
 
         // 1) Hat o2 unsere letzte SMS bestätigt? Dann läuft ein neuer 1-GB-Block.
         long pending = prefs.getLong("pendingSend", 0);
@@ -196,11 +205,6 @@ public class MonitorService extends Service {
             }
         }
 
-        // Ohne bekannten Block-Start (erster Start) ab jetzt zählen.
-        if (blockStart == 0) {
-            blockStart = bytes;
-            prefs.edit().putLong("blockStart", blockStart).putLong("blockAt", now).apply();
-        }
         long used = bytes - blockStart;
         blockMb = used / 1048576.0;
 
@@ -432,7 +436,7 @@ public class MonitorService extends Service {
                 SharedPreferences p = ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);
                 long now = System.currentTimeMillis();
                 if (now - p.getLong("lastManual", 0) < 60000L) {
-                    postToast(ctx, "Bitte kurz warten – gerade wurde schon gesendet");
+                    postToast(ctx, ctx.getString(R.string.manual_wait));
                     return;
                 }
                 p.edit().putLong("lastManual", now).apply();

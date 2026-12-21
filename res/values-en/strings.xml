@@ -20,12 +20,11 @@
     <string name="update_open">To download page</string>
     <string name="update_later">Later</string>
     <string name="net_mobile">MOBILE</string>
-    <string name="net_wlan">WLAN</string>
+    <string name="net_wlan">Wi-Fi</string>
     <string name="net_offline">OFFLINE</string>
     <string name="channel_name">Speed monitoring</string>
     <string name="notif_measuring">Measuring…</string>
     <string name="notif_stats">%1$s Mbps · ping %2$s ms · %3$s GB</string>
-    <string name="notif_waiting"> · waiting for 80112</string>
     <string name="toast_sent">“Weiter” sent to 80112</string>
     <string name="toast_sent_auto">Automatic: “Weiter” sent to 80112</string>
     <string name="toast_send_failed">Sending failed: %1$s</string>
@@ -47,4 +46,13 @@
     <string name="alert_channel_desc">Reports messages from 80112 that the app does not know</string>
     <string name="alert_title">Unknown message from 80112</string>
     <string name="unknown_fmt">Unknown 80112 message: %1$s</string>
+    <string name="battery_btn">Allow permanent operation (battery optimization off)</string>
+    <string name="battery_toast_on">Already switched off</string>
+    <string name="manual_wait">Please wait a moment – a message was just sent</string>
+    <string name="added_gb">%1$d GB</string>
+    <string name="sms_ok">SMS sent</string>
+    <string name="sms_err_no_service">No network – SMS not sent</string>
+    <string name="sms_err_radio_off">Airplane mode – SMS not sent</string>
+    <string name="sms_err_rejected">Network rejected the SMS</string>
+    <string name="sms_err_generic">SMS failed (%1$d)</string>
 </resources>

@@ -25,7 +25,6 @@
     <string name="channel_name">مراقبة السرعة</string>
     <string name="notif_measuring">جارٍ القياس…</string>
     <string name="notif_stats">%1$s ميغابت/ث · بينغ %2$s مللي ثانية · %3$s غيغابايت</string>
-    <string name="notif_waiting"> · في انتظار 80112</string>
     <string name="toast_sent">أُرسلت «Weiter» إلى 80112</string>
     <string name="toast_sent_auto">تلقائيًا: أُرسلت «Weiter» إلى 80112</string>
     <string name="toast_send_failed">فشل الإرسال: %1$s</string>
@@ -47,4 +46,13 @@
     <string name="alert_channel_desc">تُبلغ عن رسائل 80112 التي لا تعرفها التطبيق</string>
     <string name="alert_title">رسالة غير معروفة من 80112</string>
     <string name="unknown_fmt">رسالة غير معروفة من 80112: %1$s</string>
+    <string name="battery_btn">السماح بالعمل الدائم (إيقاف تحسين البطارية)</string>
+    <string name="battery_toast_on">مُعطَّل مسبقًا</string>
+    <string name="manual_wait">انتظر قليلًا – أُرسلت رسالة للتو</string>
+    <string name="added_gb">%1$d غيغابايت</string>
+    <string name="sms_ok">أُرسلت الرسالة</string>
+    <string name="sms_err_no_service">لا شبكة – لم تُرسل الرسالة</string>
+    <string name="sms_err_radio_off">وضع الطيران – لم تُرسل الرسالة</string>
+    <string name="sms_err_rejected">رفضت الشبكة الرسالة</string>
+    <string name="sms_err_generic">فشل إرسال الرسالة (%1$d)</string>
 </resources>

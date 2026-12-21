@@ -51,19 +51,21 @@ Speed is measured with a 400 KB download from `speed.cloudflare.com` and a 128 K
 
 ## Privacy
 
-Everything stays on the device. No accounts, no tracking, no analytics - the only network connection of its own are the speed tests to `speed.cloudflare.com`. The app has nothing to do with o2 or Telefónica; 80112 is just the provider's official service number, which anyone can text or call.
+Everything stays on the device. No accounts, no tracking, no analytics - the only network connections of its own are the measurements (`speed.cloudflare.com`, ping to `1.1.1.1`) and the version check at startup (`raw.githubusercontent.com`). The app has nothing to do with o2 or Telefónica; 80112 is just the provider's official service number, which anyone can text or call.
 
 ## Building it yourself
 
 You need JDK 17, the Android build tools (`aapt2`, `d8`, `apksigner`) and an `android.jar`. No Gradle, straight from the command line:
 
 1. Compile resources: `aapt2 compile --dir res -o res.zip`
-2. Link: `aapt2 link -I android.jar --manifest AndroidManifest.xml -o base.apk res.zip`
-3. Compile Java: `javac --release 8 -classpath android.jar -d classes $(find java -name '*.java')`
+2. Link (creates `gen/R.java` for step 3): `aapt2 link -I android.jar --manifest AndroidManifest.xml --java gen -o base.apk --min-sdk-version 26 --target-sdk-version 36 --version-code 25 --version-name 3.4 res.zip`
+3. Compile Java: `javac --release 8 -classpath android.jar -d classes $(find java gen -name '*.java')`
 4. Dex: `d8 --min-api 26 --lib android.jar --output dex $(find classes -name '*.class')`
 5. Pack `classes.dex` into `base.apk` and sign with `apksigner`
 
-`app.properties` holds `versionCode`, `versionName` and `minSdk`.
+`app.properties` holds `versionCode`, `versionName` and `minSdk` – pass them as flags in step 2.
+
+Logic self-check (optional): `javac --release 8 -classpath android.jar:classes -d testclasses test/com/buddyapps/netzmonitor/SelfCheck.java` then `java -cp android.jar:classes:testclasses com.buddyapps.netzmonitor.SelfCheck`.
 
 ## License
 

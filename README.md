@@ -51,19 +51,21 @@ Gemessen wird über einen 400-KB-Download von `speed.cloudflare.com` und einen 1
 
 ## Datenschutz
 
-Alles bleibt auf dem Gerät. Keine Konten, kein Tracking, keine Analyse - die einzige eigene Netzverbindung sind die Speed-Tests an `speed.cloudflare.com`. Die App hat nichts mit o2 oder Telefónica zu tun; 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anrufen oder anschreiben kann.
+Alles bleibt auf dem Gerät. Keine Konten, kein Tracking, keine Analyse - eigene Netzverbindungen gibt es nur für die Messungen (`speed.cloudflare.com`, Ping an `1.1.1.1`) und die Versionsprüfung beim Start (`raw.githubusercontent.com`). Die App hat nichts mit o2 oder Telefónica zu tun; 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anrufen oder anschreiben kann.
 
 ## Selbst bauen
 
 Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein `android.jar`. Ohne Gradle, direkt auf der Kommandozeile:
 
 1. Ressourcen kompilieren: `aapt2 compile --dir res -o res.zip`
-2. Verknüpfen: `aapt2 link -I android.jar --manifest AndroidManifest.xml -o base.apk res.zip`
-3. Java übersetzen: `javac --release 8 -classpath android.jar -d classes $(find java -name '*.java')`
+2. Verknüpfen (erzeugt `gen/R.java` für Schritt 3): `aapt2 link -I android.jar --manifest AndroidManifest.xml --java gen -o base.apk --min-sdk-version 26 --target-sdk-version 36 --version-code 25 --version-name 3.4 res.zip`
+3. Java übersetzen: `javac --release 8 -classpath android.jar -d classes $(find java gen -name '*.java')`
 4. Dexen: `d8 --min-api 26 --lib android.jar --output dex $(find classes -name '*.class')`
 5. `classes.dex` in `base.apk` packen und mit `apksigner` signieren
 
-`app.properties` enthält `versionCode`, `versionName` und `minSdk`.
+`app.properties` enthält `versionCode`, `versionName` und `minSdk` – sie gehören in Schritt 2 als Flags.
+
+Selbsttest der Logik (optional): `javac --release 8 -classpath android.jar:classes -d testclasses test/com/buddyapps/netzmonitor/SelfCheck.java` und dann `java -cp android.jar:classes:testclasses com.buddyapps.netzmonitor.SelfCheck`.
 
 ## Lizenz
 

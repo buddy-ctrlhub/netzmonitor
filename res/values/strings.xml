@@ -25,7 +25,6 @@
     <string name="channel_name">Geschwindigkeits-Überwachung</string>
     <string name="notif_measuring">Messung läuft…</string>
     <string name="notif_stats">%1$s Mbps · Ping %2$s ms · %3$s GB</string>
-    <string name="notif_waiting"> · warte auf 80112</string>
     <string name="toast_sent">„Weiter“ an 80112 gesendet</string>
     <string name="toast_sent_auto">Automatisch: „Weiter“ an 80112 gesendet</string>
     <string name="toast_send_failed">Senden fehlgeschlagen: %1$s</string>
@@ -47,4 +46,13 @@
     <string name="alert_channel_desc">Meldet Nachrichten von 80112, die die App nicht kennt</string>
     <string name="alert_title">Unbekannte Nachricht von 80112</string>
     <string name="unknown_fmt">Unbekannte 80112-Nachricht: %1$s</string>
+    <string name="battery_btn">Dauerbetrieb erlauben (Akku-Optimierung aus)</string>
+    <string name="battery_toast_on">Ist schon ausgeschaltet</string>
+    <string name="manual_wait">Bitte kurz warten – gerade wurde schon gesendet</string>
+    <string name="added_gb">%1$d GB</string>
+    <string name="sms_ok">SMS gesendet</string>
+    <string name="sms_err_no_service">Kein Netz – SMS nicht gesendet</string>
+    <string name="sms_err_radio_off">Flugmodus – SMS nicht gesendet</string>
+    <string name="sms_err_rejected">Netz hat die SMS abgelehnt</string>
+    <string name="sms_err_generic">SMS fehlgeschlagen (%1$d)</string>
 </resources>

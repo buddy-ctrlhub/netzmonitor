@@ -18,19 +18,19 @@ public class SmsStatusReceiver extends BroadcastReceiver {
         String text;
         switch (getResultCode()) {
             case Activity.RESULT_OK:
-                text = "SMS gesendet";
+                text = ctx.getString(R.string.sms_ok);
                 break;
             case android.telephony.SmsManager.RESULT_ERROR_NO_SERVICE:
-                text = "Kein Netz – SMS nicht gesendet";
+                text = ctx.getString(R.string.sms_err_no_service);
                 break;
             case android.telephony.SmsManager.RESULT_ERROR_RADIO_OFF:
-                text = "Flugmodus – SMS nicht gesendet";
+                text = ctx.getString(R.string.sms_err_radio_off);
                 break;
             case android.telephony.SmsManager.RESULT_ERROR_GENERIC_FAILURE:
-                text = "Netz hat die SMS abgelehnt";
+                text = ctx.getString(R.string.sms_err_rejected);
                 break;
             default:
-                text = "SMS fehlgeschlagen (" + getResultCode() + ")";
+                text = ctx.getString(R.string.sms_err_generic, getResultCode());
                 break;
         }
         SharedPreferences p = ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);

@@ -13,6 +13,8 @@ import android.provider.Telephony;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
+import java.util.Locale;
+
 /**
  * Räumt die SMS-Benachrichtigungen von 80112 weg, damit beim Nachbuchen kein
  * Popup über den Bildschirm läuft. Die bekannte o2-Bestätigung verschwindet
@@ -56,8 +58,7 @@ public class SmsNotifyListener extends NotificationListenerService {
         if (lines != null) for (CharSequence c : lines) append(all, c);
 
         // Auf manchen Geräten steht der Absender im Titel, auf anderen im Text.
-        boolean from80112 = all.indexOf(MonitorService.SMS_NUMBER) >= 0
-                || all.indexOf(CONFIRM_MARK) >= 0;
+        boolean from80112 = from80112(title, !big.isEmpty() ? big : text, all.toString());
         if (!from80112) return;
 
         // SMS-Popup sofort wegnehmen - die Nachricht bleibt in der SMS-App.
@@ -97,10 +98,20 @@ public class SmsNotifyListener extends NotificationListenerService {
         nm.notify(ALERT_ID, alert);
     }
 
+    /**
+     * Kommt die Nachricht von 80112? „80112“ irgendwo im Fließtext reicht
+     * nicht: sonst würde jede fremde SMS, die die Zahl erwähnt, still gelöscht.
+     */
+    static boolean from80112(String title, String body, String all) {
+        return title.contains(MonitorService.SMS_NUMBER)
+                || body.trim().startsWith(MonitorService.SMS_NUMBER)
+                || all.contains(CONFIRM_MARK);
+    }
+
     private boolean isSmsApp(String pkg) {
         String def = Telephony.Sms.getDefaultSmsPackage(this);
         if (def != null && def.equals(pkg)) return true;
-        String p = pkg.toLowerCase();
+        String p = pkg.toLowerCase(Locale.ROOT);
         return p.contains("messag") || p.contains("sms") || p.contains("mms");
     }
 

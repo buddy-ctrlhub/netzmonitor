@@ -15,6 +15,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -64,7 +65,9 @@ public class MainActivity extends Activity {
                     : getString(R.string.block_fmt,
                     String.format(Locale.GERMANY, "%.0f", MonitorService.blockMb)));
             String action = MonitorService.lastAction;
-            String sms = prefs.getString("smsResult", "");
+            // Alte SMS-Rückmeldung nicht ewig neben dem aktuellen Zustand zeigen.
+            String sms = System.currentTimeMillis() - prefs.getLong("smsResultAt", 0) < 120000
+                    ? prefs.getString("smsResult", "") : "";
             set(lastValue, action + (sms.isEmpty() ? "" : " · " + sms));
             String unknown = prefs.getString("lastUnknown", "");
             set(unknownValue, unknown.isEmpty() ? ""
@@ -170,9 +173,9 @@ public class MainActivity extends Activity {
         since.setTextColor(MUTED);
         dataCard.addView(since);
         row.addView(pingCard, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         gap.setMarginStart(dp(12));
         row.addView(dataCard, gap);
         root.addView(row, matchWrap(dp(16)));
@@ -243,10 +246,10 @@ public class MainActivity extends Activity {
         autoCard.setPadding(dp(20), dp(14), dp(20), dp(14));
         autoCard.setBackground(rounded(CARD, 20, true));
         autoBox = new CheckBox(this);
-        autoBox.setText(getString(R.string.auto_check,
-                String.format(Locale.GERMANY, "%.1f", MonitorService.SLOW_MBPS)));
+        autoBox.setText(getString(R.string.auto_check));
         autoBox.setTextSize(16);
         autoBox.setTextColor(INK);
+        autoBox.setButtonTintList(ColorStateList.valueOf(ACCENT));
         autoBox.setChecked(prefs.getBoolean("auto", false));
         autoBox.setOnCheckedChangeListener((b, checked) -> {
             prefs.edit().putBoolean("auto", checked).apply();
@@ -284,7 +287,7 @@ public class MainActivity extends Activity {
 
         // Damit Samsung den Hintergrunddienst nicht im Akku-Sparmodus beendet.
         Button battery = new Button(this);
-        battery.setText("Dauerbetrieb erlauben (Akku-Optimierung aus)");
+        battery.setText(R.string.battery_btn);
         battery.setTextSize(15);
         battery.setTextColor(ACCENT);
         battery.setAllCaps(false);
@@ -295,7 +298,7 @@ public class MainActivity extends Activity {
             android.os.PowerManager pm =
                     (android.os.PowerManager) getSystemService(POWER_SERVICE);
             if (pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                Toast.makeText(this, "Ist schon ausgeschaltet", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.battery_toast_on, Toast.LENGTH_SHORT).show();
             } else {
                 startActivity(new Intent(
                         android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -337,7 +340,10 @@ public class MainActivity extends Activity {
                         .compile("versionCode=(\\d+)").matcher(sb);
                 if (!m.find()) return;
                 int remote = Integer.parseInt(m.group(1));
-                int local = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                android.content.pm.PackageInfo pi = getPackageManager()
+                        .getPackageInfo(getPackageName(), 0);
+                int local = android.os.Build.VERSION.SDK_INT >= 28
+                        ? (int) pi.getLongVersionCode() : pi.versionCode;
                 if (remote > local) {
                     runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
                             .setTitle(R.string.update_title)
@@ -374,7 +380,7 @@ public class MainActivity extends Activity {
             return;
         }
         int n = MonitorService.activationCount(this);
-        addedValue.setText(n < 0 ? "…" : n + " GB");
+        addedValue.setText(n < 0 ? "…" : getString(R.string.added_gb, n));
         addedCaption.setText(n < 0 ? "" : n == 0
                 ? getString(R.string.added_none) : getString(R.string.added_count, String.valueOf(n)));
     }
@@ -397,7 +403,10 @@ public class MainActivity extends Activity {
         t.setText(s);
         t.setTextSize(12);
         t.setTextColor(MUTED);
-        t.setLetterSpacing(0.05f);
+        // Buchstabenabstand hilft nur lateinischen Schriftzeichen; Arabisch wird dadurch zerrissen.
+        if (getResources().getConfiguration().getLayoutDirection() != View.LAYOUT_DIRECTION_RTL) {
+            t.setLetterSpacing(0.05f);
+        }
         t.setTypeface(Typeface.MONOSPACE);
         return t;
     }
