@@ -128,12 +128,12 @@ public class MonitorService extends Service {
                 autoRule(fresh, lastSpeed);
                 String text = medianSpeed < 0 ? getString(R.string.notif_measuring)
                         : getString(R.string.notif_stats,
-                                String.format(Locale.GERMANY, "%.2f", medianSpeed),
+                                String.format(uiLocale(), "%.2f", medianSpeed),
                                 ping < 0 ? "…" : String.valueOf(ping),
-                                String.format(Locale.GERMANY, "%.2f", gb));
+                                String.format(uiLocale(), "%.2f", gb));
                 if (blockMb >= 0) {
                     text += getString(R.string.notif_block,
-                            String.format(Locale.GERMANY, "%.0f", blockMb));
+                            String.format(uiLocale(), "%.0f", blockMb));
                 }
                 ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
                         .notify(NOTIF_ID, notification(text));
@@ -283,6 +283,11 @@ public class MonitorService extends Service {
         long rx = TrafficStats.getMobileRxBytes();
         long tx = TrafficStats.getMobileTxBytes();
         return (rx < 0 ? 0 : rx) + (tx < 0 ? 0 : tx);
+    }
+
+    /** Zahlen im selben Format wie die gerade angezeigte Sprache. */
+    private Locale uiLocale() {
+        return getResources().getConfiguration().getLocales().get(0);
     }
 
     private boolean isMobile() {

@@ -56,14 +56,14 @@ public class MainActivity extends Activity {
             set(netChip, MonitorService.net);
             set(pingValue, MonitorService.ping < 0 ? "…" : MonitorService.ping + " ms");
             set(speedValue, MonitorService.medianSpeed < 0 ? "…"
-                    : String.format(Locale.GERMANY, "%.2f", MonitorService.medianSpeed));
+                    : String.format(uiLocale(), "%.2f", MonitorService.medianSpeed));
             set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
-                    : String.format(Locale.GERMANY, "%.2f", MonitorService.upSpeed)));
+                    : String.format(uiLocale(), "%.2f", MonitorService.upSpeed)));
             set(dataValue, MonitorService.gb < 0 ? "…"
-                    : String.format(Locale.GERMANY, "%.2f GB", MonitorService.gb));
+                    : String.format(uiLocale(), "%.2f GB", MonitorService.gb));
             set(blockValue, MonitorService.blockMb < 0 ? "…"
                     : getString(R.string.block_fmt,
-                    String.format(Locale.GERMANY, "%.0f", MonitorService.blockMb)));
+                    String.format(uiLocale(), "%.0f", MonitorService.blockMb)));
             String action = MonitorService.lastAction;
             // Alte SMS-Rückmeldung nicht ewig neben dem aktuellen Zustand zeigen.
             String sms = System.currentTimeMillis() - prefs.getLong("smsResultAt", 0) < 120000
@@ -84,6 +84,11 @@ public class MainActivity extends Activity {
 
     private int dp(float v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /** Zahlen im selben Format wie die gerade angezeigte Sprache. */
+    private Locale uiLocale() {
+        return getResources().getConfiguration().getLocales().get(0);
     }
 
     private GradientDrawable rounded(int color, float radiusDp, boolean stroke) {
@@ -271,8 +276,12 @@ public class MainActivity extends Activity {
         autoBox.setOnCheckedChangeListener((b, checked) -> {
             prefs.edit().putBoolean("auto", checked).apply();
             Intent svc = new Intent(this, MonitorService.class);
-            if (checked) startForegroundService(svc);
-            else stopService(svc);
+            if (checked) {
+                startForegroundService(svc);
+            } else {
+                MonitorService.lastAction = "";
+                stopService(svc);
+            }
         });
         autoCard.addView(autoBox);
         TextView hint = new TextView(this);
@@ -408,6 +417,7 @@ public class MainActivity extends Activity {
     private void updateAdded() {
         if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
             addedValue.setText(R.string.err_sms_access);
+            addedCaption.setText("");
             return;
         }
         int n = MonitorService.activationCount(this);
