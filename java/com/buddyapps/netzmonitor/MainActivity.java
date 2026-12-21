@@ -102,6 +102,23 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         scroll.setFillViewport(true);
+        // Ab Android 15 wird randlos gezeichnet: Systemleisten selbst einrechnen
+        // und ihre Symbole dunkel halten - die App ist immer hell.
+        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top, bottom;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars());
+                top = bars.top;
+                bottom = bars.bottom;
+            } else {
+                top = insets.getSystemWindowInsetTop();
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(0, top, 0, bottom);
+            return insets;
+        });
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -345,14 +362,17 @@ public class MainActivity extends Activity {
                 int local = android.os.Build.VERSION.SDK_INT >= 28
                         ? (int) pi.getLongVersionCode() : pi.versionCode;
                 if (remote > local) {
-                    runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
-                            .setTitle(R.string.update_title)
-                            .setMessage(getString(R.string.update_msg, remote, local))
-                            .setPositiveButton(R.string.update_open, (d, w) -> startActivity(
-                                    new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
-                                            "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
-                            .setNegativeButton(R.string.update_later, null)
-                            .show());
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        new android.app.AlertDialog.Builder(this)
+                                .setTitle(R.string.update_title)
+                                .setMessage(getString(R.string.update_msg, remote, local))
+                                .setPositiveButton(R.string.update_open, (d, w) -> startActivity(
+                                        new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                                                "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
+                                .setNegativeButton(R.string.update_later, null)
+                                .show();
+                    });
                 }
             } catch (Exception ignored) {
             }

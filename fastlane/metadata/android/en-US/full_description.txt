@@ -11,4 +11,4 @@ Features:
 - Clears 80112 SMS popups and warns about unknown messages from 80112
 - Background service with autostart after a reboot
 
-o2 is the only SIM this app uses; nothing is sent anywhere else.
+Everything stays on the device: the speed test and ping go to Cloudflare and 1.1.1.1, and the app checks its version on GitHub at startup. Nothing else is sent.

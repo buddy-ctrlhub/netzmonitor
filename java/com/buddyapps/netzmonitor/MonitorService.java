@@ -374,7 +374,12 @@ public class MonitorService extends Service {
             try (InputStream in = c.getInputStream()) {
                 byte[] buf = new byte[16384];
                 int n;
-                while ((n = in.read(buf)) > 0) bytes += n;
+                while ((n = in.read(buf)) > 0) {
+                    bytes += n;
+                    // Harte Obergrenze: im gedrosselten Netz würde der Download sonst
+                    // die ganze Messschleife blockieren. Was bis dahin kam, zählt.
+                    if (System.nanoTime() - t0 > 10000000000L) break;
+                }
             }
             double sec = (System.nanoTime() - t0) / 1e9;
             if (sec <= 0 || bytes <= 0) return -1;

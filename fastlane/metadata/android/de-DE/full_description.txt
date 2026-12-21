@@ -11,4 +11,4 @@ Funktionen:
 - Räumt 80112-SMS-Popups weg und warnt bei unbekannten Nachrichten von 80112
 - Hintergrunddienst mit Autostart nach Neustart
 
-Die App nutzt nur die o2-SIM; an andere Stellen wird nichts geschickt.
+Die App läuft nur auf dem Gerät: Speed-Test und Ping gehen an Cloudflare bzw. 1.1.1.1, beim Start prüft sie ihre Version auf GitHub. Sonst wird nichts verschickt.
