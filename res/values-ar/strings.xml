@@ -50,6 +50,7 @@
     <string name="battery_toast_on">مُعطَّل مسبقًا</string>
     <string name="manual_wait">انتظر قليلًا – أُرسلت رسالة للتو</string>
     <string name="added_gb">%1$d غيغابايت</string>
+    <string name="data_fmt">%1$s غيغابايت</string>
     <string name="sms_ok">أُرسلت الرسالة</string>
     <string name="sms_err_no_service">لا شبكة – لم تُرسل الرسالة</string>
     <string name="sms_err_radio_off">وضع الطيران – لم تُرسل الرسالة</string>

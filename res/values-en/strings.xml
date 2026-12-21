@@ -50,6 +50,7 @@
     <string name="battery_toast_on">Already switched off</string>
     <string name="manual_wait">Please wait a moment – a message was just sent</string>
     <string name="added_gb">%1$d GB</string>
+    <string name="data_fmt">%1$s GB</string>
     <string name="sms_ok">SMS sent</string>
     <string name="sms_err_no_service">No network – SMS not sent</string>
     <string name="sms_err_radio_off">Airplane mode – SMS not sent</string>

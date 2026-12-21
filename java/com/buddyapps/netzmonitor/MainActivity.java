@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
             set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
                     : String.format(uiLocale(), "%.2f", MonitorService.upSpeed)));
             set(dataValue, MonitorService.gb < 0 ? "…"
-                    : String.format(uiLocale(), "%.2f GB", MonitorService.gb));
+                    : getString(R.string.data_fmt, String.format(uiLocale(), "%.2f", MonitorService.gb)));
             set(blockValue, MonitorService.blockMb < 0 ? "…"
                     : getString(R.string.block_fmt,
                     String.format(uiLocale(), "%.0f", MonitorService.blockMb)));
