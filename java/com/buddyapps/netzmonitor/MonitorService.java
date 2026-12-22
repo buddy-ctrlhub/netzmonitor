@@ -114,7 +114,8 @@ public class MonitorService extends Service {
                 long now = System.currentTimeMillis();
                 // Speed-Test seltener als die Volumen-Prüfung: er kostet Daten.
                 long speedEvery = prefs.getLong("speedEvery", -1);
-                if (speedEvery < 0) speedEvery = interactive ? 60000 : 300000;
+                // Standard 5 Minuten: jede Messung kostet ~400 KB Daten.
+                if (speedEvery < 0) speedEvery = interactive ? 300000 : 900000;
                 if (speedEvery == 0) speedEvery = Long.MAX_VALUE / 2;
                 long measureEvery = speedEvery;
                 if (lastMeasure == 0 || now - lastMeasure >= measureEvery) {

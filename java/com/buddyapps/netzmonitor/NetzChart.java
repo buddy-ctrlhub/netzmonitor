@@ -49,8 +49,12 @@ public class NetzChart extends View {
             } catch (Exception ignored) {
             }
         }
-        values = java.util.Arrays.copyOf(v, n);
-        invalidate();
+        float[] next = java.util.Arrays.copyOf(v, n);
+        // Nur neu zeichnen, wenn sich wirklich etwas geändert hat (kein Flackern).
+        if (!java.util.Arrays.equals(next, values)) {
+            values = next;
+            invalidate();
+        }
     }
 
     @Override
@@ -74,9 +78,5 @@ public class NetzChart extends View {
             else path.lineTo(x, y);
         }
         c.drawPath(path, line);
-        c.drawText(getContext().getString(R.string.chart_max,
-                String.format(java.util.Locale.getDefault(), "%.1f", max)), 10, 30, text);
-        c.drawText(getContext().getString(R.string.chart_min,
-                String.format(java.util.Locale.getDefault(), "%.1f", min)), 10, h - 8, text);
     }
 }
