@@ -243,6 +243,7 @@ public class MainActivity extends Activity {
         gear.setGravity(Gravity.CENTER);
         gear.setMinWidth(dp(48));
         gear.setMinHeight(dp(48));
+        gear.setContentDescription("Einstellungen");
         gear.setOnClickListener(v -> showSettings());
         header.addView(gear);
         root.addView(header, matchWrap(dp(0)));
