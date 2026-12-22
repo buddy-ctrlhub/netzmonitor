@@ -12,12 +12,21 @@ public final class SmsRules {
     }
 
     /**
-     * Kommt die Nachricht von 80112? „80112“ irgendwo im Fließtext reicht
-     * nicht: sonst würde jede fremde SMS, die die Zahl erwähnt, still gelöscht.
+     * Kommt die Nachricht von 80112? Nur ein Absender im Titel oder die
+     * bekannte o2-Bestätigung zählt. Die Zahl irgendwo im Fließtext reicht
+     * nicht: sonst würde jede fremde SMS, die 80112 erwähnt (Bank, Spam),
+     * still gelöscht.
      */
     public static boolean from80112(String title, String body, String all) {
-        return title.contains(SMS_NUMBER)
-                || body.trim().startsWith(SMS_NUMBER)
-                || all.contains(CONFIRM_MARK);
+        return senderIs80112(title) || all.contains(CONFIRM_MARK);
+    }
+
+    /** 80112 als eigene Nummer im Titel, z. B. „80112" oder „80112 – o2". */
+    static boolean senderIs80112(String title) {
+        if (title == null) return false;
+        for (String token : title.split("[^0-9]+")) {
+            if (SMS_NUMBER.equals(token)) return true;
+        }
+        return false;
     }
 }

@@ -10,7 +10,6 @@
     <string name="label_added">المضاف (منذ منتصف الليل)</string>
     <string name="added_none">لم يُضف شيء بعد</string>
     <string name="added_count">‏%1$s× «Weiter» اليوم</string>
-    <string name="err_sms_access">لا وصول إلى الرسائل النصية</string>
     <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
     <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
     <string name="auto_check">تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
@@ -56,4 +55,26 @@
     <string name="sms_err_radio_off">وضع الطيران – لم تُرسل الرسالة</string>
     <string name="sms_err_rejected">رفضت الشبكة الرسالة</string>
     <string name="sms_err_generic">فشل إرسال الرسالة (%1$d)</string>
+    <string name="settings_general">عام</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_speed_interval">فترة اختبار السرعة (استهلاك البيانات)</string>
+    <string name="settings_done">تم</string>
+    <string name="speed_default">افتراضي (دقيقة / 5 دقائق في وضع الاستعداد)</string>
+    <string name="speed_off">إيقاف</string>
+    <string name="speed_1min">دقيقة واحدة</string>
+    <string name="speed_5min">5 دقائق</string>
+    <string name="speed_15min">15 دقيقة</string>
+    <string name="tile_label">الشبكة</string>
+    <string name="widget_stale">غير محدّث – افتح التطبيق</string>
+    <string name="chart_empty">لا يوجد سجل بعد</string>
+    <string name="chart_max">الأقصى %1$s ميغابت/ث</string>
+    <string name="action_send_failed">فشل إرسال الرسالة</string>
+    <string name="block_started">الكتلة منذ %1$s</string>
+    <string name="last_confirm">آخر تأكيد %1$s</string>
+    <string name="service_running">الخدمة تعمل منذ %1$s</string>
+    <string name="service_off">الخدمة متوقفة – التعبئة التلقائية غير نشطة</string>
+    <string name="chart_min">الأدنى %1$s ميغابت/ث</string>
+    <string name="update_never">عدم العرض مرة أخرى</string>
+    <string name="manual_wait_in">انتظر قليلًا – متاح مجددًا بعد %1$d ثانية</string>
+    <string name="err_permission_settings">تم رفض الإذن نهائيًا – يرجى السماح به في إعدادات التطبيق.</string>
 </resources>

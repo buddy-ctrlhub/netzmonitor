@@ -38,6 +38,8 @@ Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und ei
 
 Gemessen wird über einen 400-KB-Download von `speed.cloudflare.com` und einen 128-KB-POST für den Upload (nur jede vierte Runde, um Daten zu sparen). Angezeigt wird der Median der letzten drei Downloads, sonst springt die Zahl zu sehr.
 
+Hinweis zum Autostart: Nach einem Neustart startet der Dienst über `BootReceiver` nur, wenn Android den Hintergrundstart erlaubt. Manche Hersteller blocken das – die App startet dann beim nächsten Öffnen selbst neu (siehe `onCreate`).
+
 ## Berechtigungen
 
 | Berechtigung | Wofür |
@@ -66,7 +68,7 @@ Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein
 
 `app.properties` enthält `versionCode`, `versionName` und `minSdk` – sie gehören in Schritt 2 als Flags.
 
-Selbsttest der Logik (optional): `javac --release 8 -classpath android.jar:classes -d testclasses test/com/buddyapps/netzmonitor/SelfCheck.java` und dann `java -cp android.jar:classes:testclasses com.buddyapps.netzmonitor.SelfCheck`.
+Selbsttest der Logik: `./test.sh` kompiliert `SmsRules` samt `test/SmsFrom80112Test.java` und führt die Fälle aus (Absender-Erkennung, fremde SMS mit „80112" im Text werden nicht gelöscht).
 
 ## Lizenz
 

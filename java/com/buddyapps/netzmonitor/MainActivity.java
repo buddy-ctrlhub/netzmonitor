@@ -49,6 +49,10 @@ public class MainActivity extends Activity {
     private CheckBox autoBox;
     private SharedPreferences prefs;
     private NetzChart chart;
+    private String lastHistory;
+    private TextView blockMeta;
+    private TextView sendLog;
+    private TextView serviceState;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
@@ -60,13 +64,16 @@ public class MainActivity extends Activity {
                     : String.format(uiLocale(), "%.2f", MonitorService.medianSpeed));
             set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
                     : String.format(uiLocale(), "%.2f", MonitorService.upSpeed)));
-            if (chart != null) chart.setHistory(prefs.getString("speedHistory", ""));
+            String hist = prefs.getString("speedHistory", "");
+            if (chart != null && !hist.equals(lastHistory)) { lastHistory = hist; chart.setHistory(hist); }
             set(dataValue, MonitorService.gb < 0 ? "…"
                     : getString(R.string.data_fmt, String.format(uiLocale(), "%.2f", MonitorService.gb)));
             set(blockValue, MonitorService.blockMb < 0 ? "…"
                     : getString(R.string.block_fmt,
                     String.format(uiLocale(), "%.0f", MonitorService.blockMb)));
-            String action = MonitorService.lastAction;
+            // Nur frische Aktionen zeigen - sonst steht der letzte Zustand ewig da.
+            String action = System.currentTimeMillis() - MonitorService.lastActionAt < 120000
+                    ? MonitorService.lastAction : "";
             // Alte SMS-Rückmeldung nicht ewig neben dem aktuellen Zustand zeigen.
             String sms = System.currentTimeMillis() - prefs.getLong("smsResultAt", 0) < 120000
                     ? prefs.getString("smsResult", "") : "";
@@ -75,6 +82,21 @@ public class MainActivity extends Activity {
             set(unknownValue, unknown.isEmpty() ? ""
                     : getString(R.string.unknown_fmt, unknown));
             unknownValue.setVisibility(unknown.isEmpty() ? ViewGroup.GONE : ViewGroup.VISIBLE);
+            java.text.DateFormat tf = android.text.format.DateFormat.getTimeFormat(MainActivity.this);
+            long blockAt = prefs.getLong("blockAt", 0);
+            long lastConfirm = prefs.getLong("lastConfirm", 0);
+            StringBuilder meta = new StringBuilder();
+            if (blockAt > 0) meta.append(getString(R.string.block_started, tf.format(new java.util.Date(blockAt))));
+            if (lastConfirm > 0) {
+                if (meta.length() > 0) meta.append(" · ");
+                meta.append(getString(R.string.last_confirm, tf.format(new java.util.Date(lastConfirm))));
+            }
+            set(blockMeta, meta.toString());
+            set(sendLog, prefs.getString("sendHistory", "").replace('|', '\n'));
+            long started = MonitorService.startedAt;
+            set(serviceState, started > 0
+                    ? getString(R.string.service_running, tf.format(new java.util.Date(started)))
+                    : getString(R.string.service_off));
             handler.postDelayed(this, 1000);
         }
     };
@@ -87,7 +109,7 @@ public class MainActivity extends Activity {
         box.setPadding(dp(20), dp(8), dp(20), dp(8));
 
         TextView head = new TextView(this);
-        head.setText("ALLGEMEIN");
+        head.setText(R.string.settings_general);
         head.setTextSize(12);
         head.setTextColor(ACCENT);
         head.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
@@ -95,25 +117,32 @@ public class MainActivity extends Activity {
         box.addView(head);
 
         TextView lbl = new TextView(this);
-        lbl.setText("Speedtest-Intervall (Datenverbrauch)");
+        lbl.setText(R.string.settings_speed_interval);
         lbl.setTextSize(15);
         lbl.setTextColor(INK);
         box.addView(lbl);
 
-        String[] names = {"Aus", "1 Minute", "5 Minuten", "15 Minuten"};
-        long[] vals = {0L, 60000L, 300000L, 900000L};
+        String[] names = {getString(R.string.speed_default), getString(R.string.speed_off), getString(R.string.speed_1min), getString(R.string.speed_5min), getString(R.string.speed_15min)};
+        long[] vals = {-1L, 0L, 60000L, 300000L, 900000L};
         long cur = prefs.getLong("speedEvery", -1);
         android.widget.Spinner sp = new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item, names);
         sp.setAdapter(ad);
-        int sel = 1;
+        int sel = 0;
         for (int i = 0; i < vals.length; i++) if (cur == vals[i]) sel = i;
         sp.setSelection(sel);
+        // Der erste Callback kommt vom Aufbau selbst - er darf die Einstellung nicht überschreiben.
+        final boolean[] initialCallback = {true};
         sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View v, int pos, long id) {
-                prefs.edit().putLong("speedEvery", vals[pos]).apply();
+                if (initialCallback[0]) {
+                    initialCallback[0] = false;
+                    return;
+                }
+                if (vals[pos] < 0) prefs.edit().remove("speedEvery").apply();
+                else prefs.edit().putLong("speedEvery", vals[pos]).apply();
             }
 
             @Override
@@ -131,7 +160,7 @@ public class MainActivity extends Activity {
         sheet.setBackground(rounded(CARD, 24, false));
 
         TextView title = new TextView(this);
-        title.setText("Einstellungen");
+        title.setText(R.string.settings_title);
         title.setTextSize(20);
         title.setTextColor(INK);
         title.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
@@ -145,7 +174,7 @@ public class MainActivity extends Activity {
         sheet.addView(sc, scParams);
 
         android.widget.Button done = new android.widget.Button(this);
-        done.setText("Fertig");
+        done.setText(R.string.settings_done);
         done.setTextSize(16);
         done.setTextColor(android.graphics.Color.WHITE);
         done.setAllCaps(false);
@@ -243,7 +272,7 @@ public class MainActivity extends Activity {
         gear.setGravity(Gravity.CENTER);
         gear.setMinWidth(dp(48));
         gear.setMinHeight(dp(48));
-        gear.setContentDescription("Einstellungen");
+        gear.setContentDescription(getString(R.string.settings_title));
         gear.setOnClickListener(v -> showSettings());
         header.addView(gear);
         root.addView(header, matchWrap(dp(0)));
@@ -317,6 +346,17 @@ public class MainActivity extends Activity {
         blockHint.setTextSize(11);
         blockHint.setTextColor(MUTED);
         blockCard.addView(blockHint);
+        blockMeta = new TextView(this);
+        blockMeta.setTextSize(11);
+        blockMeta.setTextColor(MUTED);
+        blockMeta.setPadding(0, dp(4), 0, 0);
+        blockCard.addView(blockMeta);
+        sendLog = new TextView(this);
+        sendLog.setTextSize(11);
+        sendLog.setTextColor(MUTED);
+        sendLog.setLineSpacing(0, 1.3f);
+        sendLog.setPadding(0, dp(8), 0, 0);
+        blockCard.addView(sendLog);
         lastValue = new TextView(this);
         lastValue.setText("–");
         lastValue.setTextSize(13);
@@ -355,7 +395,14 @@ public class MainActivity extends Activity {
         sendBtn.setOnClickListener(v -> {
             if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, R.string.err_sms_permission, Toast.LENGTH_LONG).show();
-                requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
+                // Fragt Android nicht mehr, führt nur der Weg über die App-Einstellungen weiter.
+                if (shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
+                    requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
+                } else {
+                    startActivity(new android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + getPackageName())));
+                }
                 return;
             }
             MonitorService.sendWeiter(this, false);
@@ -391,6 +438,11 @@ public class MainActivity extends Activity {
         hint.setLineSpacing(0, 1.4f);
         hint.setPaddingRelative(dp(4), 0, 0, dp(4));
         autoCard.addView(hint);
+        serviceState = new TextView(this);
+        serviceState.setTextSize(13);
+        serviceState.setTextColor(MUTED);
+        serviceState.setPaddingRelative(dp(4), dp(6), 0, 0);
+        autoCard.addView(serviceState);
         root.addView(autoCard, matchWrap(dp(16)));
 
         // Ohne diesen Zugriff kann die App die 80112-Popups nicht wegräumen.
@@ -459,8 +511,29 @@ public class MainActivity extends Activity {
         checkUpdate();
     }
 
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        boolean denied = false;
+        for (int r : results) if (r != PackageManager.PERMISSION_GRANTED) denied = true;
+        if (denied) {
+            Toast.makeText(this, R.string.err_sms_permission, Toast.LENGTH_LONG).show();
+            // Dauerhaft verweigert: Android zeigt dann keinen Dialog mehr - nur die Einstellungen helfen.
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.SEND_SMS)) {
+                Toast.makeText(this, R.string.err_permission_settings, Toast.LENGTH_LONG).show();
+            }
+        }
+        // Vorher blieb die UI nach einer Ablehnung bis zum nächsten Start stale.
+        refreshNotifyBtn();
+        updateAdded();
+    }
+
     // Fragt nach, wenn im Repo eine neuere versionCode steht als die installierte.
     private void checkUpdate() {
+        // Ein Netzabruf pro Start ist zu viel: höchstens einmal pro Tag nachsehen.
+        long lastCheck = prefs.getLong("updateCheckedAt", 0);
+        if (System.currentTimeMillis() - lastCheck < 24 * 3600 * 1000L) return;
+        prefs.edit().putLong("updateCheckedAt", System.currentTimeMillis()).apply();
         new Thread(() -> {
             try {
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
@@ -482,6 +555,7 @@ public class MainActivity extends Activity {
                 int local = android.os.Build.VERSION.SDK_INT >= 28
                         ? (int) pi.getLongVersionCode() : pi.versionCode;
                 if (remote > local) {
+                    if (prefs.getInt("updateSkip", -1) == remote) return;
                     runOnUiThread(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         new android.app.AlertDialog.Builder(this)
@@ -491,10 +565,13 @@ public class MainActivity extends Activity {
                                         new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
                                                 "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
                                 .setNegativeButton(R.string.update_later, null)
+                                .setNeutralButton(R.string.update_never,
+                                        (d, w) -> prefs.edit().putInt("updateSkip", remote).apply())
                                 .show();
                     });
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                android.util.Log.w("NetzMonitor", "Update-Check fehlgeschlagen", e);
             }
         }).start();
     }
@@ -516,7 +593,7 @@ public class MainActivity extends Activity {
 
     private void updateAdded() {
         if (checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            addedValue.setText(R.string.err_sms_access);
+            addedValue.setText(R.string.err_sms_permission);
             addedCaption.setText("");
             return;
         }

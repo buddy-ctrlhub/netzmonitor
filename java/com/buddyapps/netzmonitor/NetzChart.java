@@ -60,11 +60,12 @@ public class NetzChart extends View {
         if (w <= 0 || h <= 0) return;
         for (int i = 1; i <= 3; i++) c.drawLine(0, h * i / 4f, w, h * i / 4f, grid);
         if (values.length < 2) {
-            c.drawText("Noch kein Verlauf", 10, h / 2f, text);
+            c.drawText(getContext().getString(R.string.chart_empty), 10, h / 2f, text);
             return;
         }
         float max = 1f;
-        for (float v : values) max = Math.max(max, v);
+        float min = values[0];
+        for (float v : values) { max = Math.max(max, v); min = Math.min(min, v); }
         Path path = new Path();
         for (int i = 0; i < values.length; i++) {
             float x = w * i / (values.length - 1f);
@@ -73,6 +74,9 @@ public class NetzChart extends View {
             else path.lineTo(x, y);
         }
         c.drawPath(path, line);
-        c.drawText(String.format(java.util.Locale.GERMANY, "max %.1f Mbps", max), 10, 30, text);
+        c.drawText(getContext().getString(R.string.chart_max,
+                String.format(java.util.Locale.getDefault(), "%.1f", max)), 10, 30, text);
+        c.drawText(getContext().getString(R.string.chart_min,
+                String.format(java.util.Locale.getDefault(), "%.1f", min)), 10, h - 8, text);
     }
 }

@@ -15,17 +15,20 @@
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary">
 <style>
-  :root { --blue:#0019A5; --ink:#16161A; --muted:#6E6E68; --paper:#F7F7F4; --line:#E8E8E3; }
+  :root { color-scheme:light; --blue:#0019A5; --ink:#16161A; --muted:#6E6E68; --paper:#F7F7F4; --line:#E8E8E3; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--paper); color:var(--ink); }
+  body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; }
   .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
   header { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
   .brand { font-weight:800; font-size:20px; }
   .brand span { color:var(--blue); }
   .btn { display:inline-block; background:var(--blue); color:#fff; padding:12px 22px; border-radius:14px; text-decoration:none; font-weight:700; transition:transform .12s ease; }
   .btn:active { transform:scale(.97); }
+  .btn:hover { background:#00137d; }
+  .btn:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
   .btn.ghost { background:transparent; color:var(--blue); border:1px solid var(--blue); }
-  .btn + .btn { margin-left:10px; }
+  .btn.ghost:hover { background:rgba(0,25,165,.06); }
+  .cta { display:flex; flex-wrap:wrap; gap:10px; }
   .hero { display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:center; padding:56px 0 72px; }
   h1 { font-size:clamp(32px,5vw,52px); line-height:1.05; letter-spacing:-.02em; }
   h1 em { font-style:normal; color:var(--blue); }
@@ -37,7 +40,7 @@
   .row { display:flex; gap:10px; margin-top:14px; }
   .cell { flex:1; border:1px solid var(--line); border-radius:16px; padding:10px 12px; }
   .cell b { font-family:ui-monospace,monospace; display:block; font-size:18px; }
-  .cell span { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .cell span { font-size:11.5px; line-height:1.3; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
   section { padding:64px 0; border-top:1px solid var(--line); }
   h2 { font-size:30px; letter-spacing:-.01em; margin-bottom:10px; }
   .lead { color:var(--muted); margin-bottom:36px; max-width:60ch; }
@@ -62,17 +65,20 @@
     <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">Download</a>
   </header>
 
+  <main>
   <div class="hero">
     <div>
       <h1>Dein o2-Netz.<br><em>Immer im Blick.</em></h1>
       <p class="sub">Geschwindigkeit, Ping und Datenverbrauch live – und wenn das Netz einschläft, bucht die App automatisch das nächste GB über „Weiter“ an 80112 nach. Ohne dass du etwas tun musst.</p>
-      <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">APK herunterladen</a>
-      <a class="btn ghost" href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode</a>
+      <div class="cta">
+        <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">APK herunterladen</a>
+        <a class="btn ghost" href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode</a>
+      </div>
     </div>
     <div class="phone" aria-hidden="true">
       <span class="chip">AUTO · AN</span>
       <div class="metric">11,03 <small>Mbps ↓</small></div>
-      <div style="font-family:ui-monospace,monospace;color:#6E6E68;font-size:14px;">↑ 145,16 Mbps</div>
+      <div class="cell"><b>↑ 145,16 Mbps</b><span>Upload</span></div>
       <div class="row">
         <div class="cell"><b>2 ms</b><span>Ping</span></div>
         <div class="cell"><b>18,93 GB</b><span>Verbrauch</span></div>
@@ -100,13 +106,14 @@
     <h2>Installieren</h2>
     <p class="lead" style="margin:0 auto 26px;">Die App gibt es direkt hier als APK – kein Play Store nötig.</p>
     <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">NetzMonitor APK laden</a>
-    <p class="lead" id="ver" style="margin:12px auto 0;font-size:13px;"></p>
+    <p class="lead" id="ver" aria-live="polite" style="margin:12px auto 0;font-size:13px;min-height:1.4em;"></p>
     <ol class="steps">
       <li>APK herunterladen und öffnen.</li>
       <li>Android fragt einmal nach: „Dieser Quelle erlauben“ – bestätigen.</li>
       <li>„Installieren“ tippen, fertig.</li>
     </ol>
   </section>
+  </main>
 
   <footer>
     <span>NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2</span>
@@ -117,14 +124,28 @@
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"NetzMonitor","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","url":"https://netzmonitor.surge.sh/","downloadUrl":"https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Buddy"}}
 </script>
 <script>
-fetch('https://api.github.com/repos/buddy-ctrlhub/netzmonitor/releases/latest')
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (!d.tag_name) return;
-    var day = new Date(d.published_at).toLocaleDateString('de-DE');
-    document.getElementById('ver').textContent = 'Neueste Version ' + d.tag_name.replace(/^v/, '') + ' · ' + day;
-  })
-  .catch(function(){});
+(function(){
+  var el = document.getElementById('ver');
+  var KEY = 'nm-latest-release';
+  var cached = false;
+  try {
+    var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (c && c.text) { el.textContent = c.text; cached = true; }
+  } catch (e) {}
+  fetch('https://api.github.com/repos/buddy-ctrlhub/netzmonitor/releases/latest')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.tag_name) return;
+      var day = new Date(d.published_at).toLocaleDateString('de-DE');
+      var text = 'Neueste Version ' + d.tag_name.replace(/^v/, '') + ' · ' + day;
+      el.textContent = text;
+      try { localStorage.setItem(KEY, JSON.stringify({ text: text, at: Date.now() })); } catch (e) {}
+    })
+    .catch(function(){
+      // GitHub-Rate-Limit oder offline: nie dauerhaft leer lassen.
+      if (!cached) el.textContent = 'Neueste Version auf GitHub';
+    });
+})();
 </script>
 </body>
 </html>
