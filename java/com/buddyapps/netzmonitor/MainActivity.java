@@ -115,6 +115,8 @@ public class MainActivity extends Activity {
         head.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         head.setPadding(0, dp(8), 0, dp(4));
         box.addView(head);
+        // Automatik direkt hier umschaltbar - gleicher Schalter wie auf dem Hauptbildschirm.
+        addSetting(box, "auto", getString(R.string.auto_check), false);
 
         TextView lbl = new TextView(this);
         lbl.setText(R.string.settings_speed_interval);
@@ -150,6 +152,14 @@ public class MainActivity extends Activity {
             }
         });
         box.addView(sp);
+
+        addSection(box, "Hinweis");
+        TextView info = new TextView(this);
+        info.setText("Bei 789 MB im laufenden 1-GB-Block schickt die App automatisch \u201eWeiter\u201c an 80112. Ein Speedtest kostet ca. 400 KB Daten.");
+        info.setTextSize(12);
+        info.setTextColor(MUTED);
+        info.setLineSpacing(0, 1.3f);
+        box.addView(info);
 
         // Eigener Dialog statt Standard-AlertDialog: runde Karte unten, wie die App.
         android.app.Dialog d = new android.app.Dialog(this);
@@ -191,6 +201,51 @@ public class MainActivity extends Activity {
             w.setGravity(Gravity.BOTTOM);
         }
         d.show();
+    }
+
+    private void addSection(LinearLayout box, String title) {
+        TextView t = new TextView(this);
+        t.setText(title.toUpperCase());
+        t.setTextSize(12);
+        t.setTextColor(ACCENT);
+        t.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        t.setPadding(0, dp(12), 0, dp(4));
+        box.addView(t);
+    }
+
+    // Zeile mit Schalter im o2-Blau statt Kasten.
+    private void addSetting(LinearLayout box, String key, String label, boolean def) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(48));
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(15);
+        t.setTextColor(INK);
+        row.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.Switch sw = new android.widget.Switch(this);
+        boolean on = prefs.getBoolean(key, def);
+        sw.setChecked(on);
+        tintSwitch(sw, on);
+        sw.setOnCheckedChangeListener((b, c) -> {
+            prefs.edit().putBoolean(key, c).apply();
+            tintSwitch(sw, c);
+            if ("auto".equals(key)) {
+                Intent svc = new Intent(this, MonitorService.class);
+                if (c) startForegroundService(svc);
+                else stopService(svc);
+            }
+            if (autoBox != null && !"auto".equals(key)) autoBox.setChecked(c);
+        });
+        row.addView(sw);
+        box.addView(row);
+    }
+
+    private void tintSwitch(android.widget.Switch sw, boolean on) {
+        sw.setThumbTintList(ColorStateList.valueOf(on ? ACCENT : 0xFFBDBDBD));
+        sw.setTrackTintList(ColorStateList.valueOf(on ? 0x330019A5 : 0x30808080));
     }
 
     private static void set(TextView v, String s) {
@@ -580,6 +635,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshNotifyBtn();
+        // Der Einstellungen-Dialog kann "auto" umgestellt haben - Schalter nachziehen.
+        if (autoBox != null && autoBox.isChecked() != prefs.getBoolean("auto", false)) {
+            autoBox.setChecked(prefs.getBoolean("auto", false));
+        }
         handler.post(refresh);
         updateAdded();
     }
