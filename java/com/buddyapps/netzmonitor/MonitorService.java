@@ -135,6 +135,14 @@ public class MonitorService extends Service {
                     text += getString(R.string.notif_block,
                             String.format(uiLocale(), "%.0f", blockMb));
                 }
+                // Für Widget und Kachel: Werte auch außerhalb des Prozesses verfügbar.
+                prefs.edit()
+                        .putString("wSpeed", medianSpeed < 0 ? null
+                                : String.format(uiLocale(), "%.1f", medianSpeed))
+                        .putString("wBlock", blockMb < 0 ? null
+                                : String.format(uiLocale(), "%.0f", blockMb))
+                        .apply();
+                NetzWidget.update(this);
                 ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
                         .notify(NOTIF_ID, notification(text));
             } catch (Throwable t) {

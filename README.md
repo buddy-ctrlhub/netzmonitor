@@ -20,6 +20,7 @@ Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und ei
 ## Funktionen
 
 - **Live-Werte**: Download- und Upload-Geschwindigkeit, Ping
+- **Widget und Schnell-Einstellungs-Kachel**: Geschwindigkeit und Block-Verbrauch auf einen Blick
 - **Datenverbrauch** seit dem letzten Neustart (aus Androids `TrafficStats`)
 - **GB-Zähler**: zählt die „Zusatzvolumen aktiviert"-Bestätigungen von 80112 seit Mitternacht
 - **Weiter-Knopf**: schickt „Weiter" an 80112, über die standardmäßige SMS-SIM
@@ -55,7 +56,7 @@ Alles bleibt auf dem Gerät. Keine Konten, kein Tracking, keine Analyse - eigene
 
 ## Selbst bauen
 
-Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein `android.jar`. Ohne Gradle, direkt auf der Kommandozeile:
+Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein `android.jar`. Es gibt Skripte im Repo: `./build-fdroid.sh` (unsigned APK), `./build-aab.sh` (Play-Bundle) und `./test.sh` (Tests der SMS-Regeln, ohne Gerät). Oder von Hand:
 
 1. Ressourcen kompilieren: `aapt2 compile --dir res -o res.zip`
 2. Verknüpfen (erzeugt `gen/R.java` für Schritt 3): `aapt2 link -I android.jar --manifest AndroidManifest.xml --java gen -o base.apk --min-sdk-version 26 --target-sdk-version 36 --version-code 25 --version-name 3.4 res.zip`

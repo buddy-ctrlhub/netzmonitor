@@ -23,7 +23,7 @@ import java.util.Locale;
  */
 public class SmsNotifyListener extends NotificationListenerService {
 
-    static final String CONFIRM_MARK = "Zusatzvolumen wurde erfolgreich aktiviert";
+    static final String CONFIRM_MARK = SmsRules.CONFIRM_MARK;
     static final String PREFS = "netzmonitor";
     private static final String ALERT_CHANNEL = "alert";
     private static final int ALERT_ID = 80112;
@@ -98,14 +98,8 @@ public class SmsNotifyListener extends NotificationListenerService {
         nm.notify(ALERT_ID, alert);
     }
 
-    /**
-     * Kommt die Nachricht von 80112? „80112“ irgendwo im Fließtext reicht
-     * nicht: sonst würde jede fremde SMS, die die Zahl erwähnt, still gelöscht.
-     */
     static boolean from80112(String title, String body, String all) {
-        return title.contains(MonitorService.SMS_NUMBER)
-                || body.trim().startsWith(MonitorService.SMS_NUMBER)
-                || all.contains(CONFIRM_MARK);
+        return SmsRules.from80112(title, body, all);
     }
 
     private boolean isSmsApp(String pkg) {
