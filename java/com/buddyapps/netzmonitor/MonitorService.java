@@ -105,7 +105,10 @@ public class MonitorService extends Service {
                 boolean interactive = pm != null && pm.isInteractive();
                 long now = System.currentTimeMillis();
                 // Speed-Test seltener als die Volumen-Prüfung: er kostet Daten.
-                long measureEvery = interactive ? 60000 : 300000;
+                long speedEvery = prefs.getLong("speedEvery", -1);
+                if (speedEvery < 0) speedEvery = interactive ? 60000 : 300000;
+                if (speedEvery == 0) speedEvery = Long.MAX_VALUE / 2;
+                long measureEvery = speedEvery;
                 if (lastMeasure == 0 || now - lastMeasure >= measureEvery) {
                     long p = measurePing();
                     double s = measureSpeed();

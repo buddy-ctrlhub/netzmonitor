@@ -80,6 +80,90 @@ public class MainActivity extends Activity {
     };
 
     // Only touch a TextView when the text really changed: each setText relayouts otherwise.
+    // Einstellungen: alles, was die App kann, in einem Dialog - sofort wirksam.
+    private void showSettings() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(8), dp(20), dp(8));
+
+        TextView head = new TextView(this);
+        head.setText("ALLGEMEIN");
+        head.setTextSize(12);
+        head.setTextColor(ACCENT);
+        head.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        head.setPadding(0, dp(8), 0, dp(4));
+        box.addView(head);
+
+        TextView lbl = new TextView(this);
+        lbl.setText("Speedtest-Intervall (Datenverbrauch)");
+        lbl.setTextSize(15);
+        lbl.setTextColor(INK);
+        box.addView(lbl);
+
+        String[] names = {"Aus", "1 Minute", "5 Minuten", "15 Minuten"};
+        long[] vals = {0L, 60000L, 300000L, 900000L};
+        long cur = prefs.getLong("speedEvery", -1);
+        android.widget.Spinner sp = new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, names);
+        sp.setAdapter(ad);
+        int sel = 1;
+        for (int i = 0; i < vals.length; i++) if (cur == vals[i]) sel = i;
+        sp.setSelection(sel);
+        sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View v, int pos, long id) {
+                prefs.edit().putLong("speedEvery", vals[pos]).apply();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
+        box.addView(sp);
+
+        // Eigener Dialog statt Standard-AlertDialog: runde Karte unten, wie die App.
+        android.app.Dialog d = new android.app.Dialog(this);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setPadding(dp(20), dp(16), dp(20), dp(20));
+        sheet.setBackground(rounded(CARD, 24, false));
+
+        TextView title = new TextView(this);
+        title.setText("Einstellungen");
+        title.setTextSize(20);
+        title.setTextColor(INK);
+        title.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        sheet.addView(title);
+
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        sc.addView(box);
+        LinearLayout.LayoutParams scParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        scParams.topMargin = dp(8);
+        sheet.addView(sc, scParams);
+
+        android.widget.Button done = new android.widget.Button(this);
+        done.setText("Fertig");
+        done.setTextSize(16);
+        done.setTextColor(android.graphics.Color.WHITE);
+        done.setAllCaps(false);
+        done.setStateListAnimator(null);
+        done.setBackground(rounded(ACCENT, 16, false));
+        done.setOnClickListener(v -> d.dismiss());
+        sheet.addView(done, matchWrap(dp(12)));
+
+        d.setContentView(sheet);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.BOTTOM);
+        }
+        d.show();
+    }
+
     private static void set(TextView v, String s) {
         if (!s.contentEquals(v.getText())) v.setText(s);
     }
@@ -151,6 +235,16 @@ public class MainActivity extends Activity {
         netChip.setPadding(dp(12), dp(6), dp(12), dp(6));
         netChip.setBackground(rounded(0x140019A5, 100, false));
         header.addView(netChip);
+        // Zahnrad: Einstellungen.
+        TextView gear = new TextView(this);
+        gear.setText("⚙");
+        gear.setTextSize(22);
+        gear.setTextColor(INK);
+        gear.setGravity(Gravity.CENTER);
+        gear.setMinWidth(dp(48));
+        gear.setMinHeight(dp(48));
+        gear.setOnClickListener(v -> showSettings());
+        header.addView(gear);
         root.addView(header, matchWrap(dp(0)));
 
         LinearLayout hero = new LinearLayout(this);
