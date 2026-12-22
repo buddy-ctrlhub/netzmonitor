@@ -119,6 +119,18 @@ public class MonitorService extends Service {
                     Arrays.sort(a);
                     ping = p;
                     medianSpeed = a.length == 0 ? -1 : a[a.length / 2];
+                    // Verlauf für die Kurve in der App (begrenzt, damit die Prefs klein bleiben).
+                    if (medianSpeed >= 0) {
+                        String h = prefs.getString("speedHistory", "");
+                        String[] parts = h.split(";");
+                        StringBuilder sb = new StringBuilder();
+                        for (int k = Math.max(0, parts.length - 119); k < parts.length; k++) {
+                            if (!parts[k].isEmpty()) sb.append(parts[k]).append(';');
+                        }
+                        sb.append(System.currentTimeMillis()).append(':')
+                                .append(String.format(java.util.Locale.US, "%.2f", medianSpeed));
+                        prefs.edit().putString("speedHistory", sb.toString()).apply();
+                    }
                     lastSpeed = s;
                     lastMeasure = System.currentTimeMillis();
                     fresh = true;

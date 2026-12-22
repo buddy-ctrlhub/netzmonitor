@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     private Button notifyBtn;
     private CheckBox autoBox;
     private SharedPreferences prefs;
+    private NetzChart chart;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
@@ -59,6 +60,7 @@ public class MainActivity extends Activity {
                     : String.format(uiLocale(), "%.2f", MonitorService.medianSpeed));
             set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
                     : String.format(uiLocale(), "%.2f", MonitorService.upSpeed)));
+            if (chart != null) chart.setHistory(prefs.getString("speedHistory", ""));
             set(dataValue, MonitorService.gb < 0 ? "…"
                     : getString(R.string.data_fmt, String.format(uiLocale(), "%.2f", MonitorService.gb)));
             set(blockValue, MonitorService.blockMb < 0 ? "…"
@@ -181,6 +183,9 @@ public class MainActivity extends Activity {
         upValue.setTypeface(Typeface.MONOSPACE);
         upValue.setPadding(0, dp(2), 0, 0);
         hero.addView(upValue);
+        chart = new NetzChart(this);
+        hero.addView(chart, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(90)));
         root.addView(hero, matchWrap(dp(16)));
 
         LinearLayout row = new LinearLayout(this);
