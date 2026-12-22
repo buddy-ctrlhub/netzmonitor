@@ -1,0 +1,23 @@
+Categories:
+  - Phone & SMS
+License: MIT
+AuthorName: Buddy
+SourceCode: https://github.com/buddy-ctrlhub/netzmonitor
+IssueTracker: https://github.com/buddy-ctrlhub/netzmonitor/issues
+Changelog: https://github.com/buddy-ctrlhub/netzmonitor/releases
+WebSite: https://netzmonitor.surge.sh
+AutoName: NetzMonitor
+
+RepoType: git
+Repo: https://github.com/buddy-ctrlhub/netzmonitor.git
+
+Builds:
+  - versionName: 3.4
+    versionCode: 25
+    commit: 99ee599e289e56757a0dad51587a90394ff0d5b1
+    build:
+      - bash build-fdroid.sh
+    output: build/app-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
