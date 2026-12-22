@@ -43,9 +43,7 @@ public class MonitorService extends Service {
     static final double SLOW_MBPS = 1.5;
     /** Ab so viel Verbrauch im Block wird nachgebucht (789 MB von 1 GB). */
     static final long BLOCK_BYTES = 789L * 1024 * 1024;
-    private static final long MIN_GAP_MS = 15 * 60 * 1000L;
     private static final long RESEND_AFTER_MS = 3 * 60 * 1000L;
-    private static final int MAX_SENDS_PER_HOUR = 8;
     private static final String CHANNEL = "monitor";
     private static final int NOTIF_ID = 1;
 
@@ -55,13 +53,22 @@ public class MonitorService extends Service {
     public static volatile double gb = -1;
     public static volatile double blockMb = -1;
     public static volatile String lastAction = "";
+    public static volatile long lastActionAt = 0;
+    public static volatile long startedAt = 0;
     public static volatile String net = "…";
+
+    /** Aktion + Zeitstempel zusammen setzen, damit die UI alte Meldungen ausblenden kann. */
+    private static void setAction(String s) {
+        lastAction = s;
+        lastActionAt = System.currentTimeMillis();
+    }
 
     private volatile boolean running = true;
     private Thread worker;
     private final ArrayDeque<Double> speeds = new ArrayDeque<>();
     private SharedPreferences prefs;
     private int lowStreak = 0;
+    private long lastErrorLog = 0;
 
     @Override
     public void onCreate() {
@@ -75,6 +82,7 @@ public class MonitorService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         startForeground(NOTIF_ID, notification(getString(R.string.notif_measuring)));
+        if (startedAt == 0) startedAt = System.currentTimeMillis();
         if (worker == null) {
             worker = new Thread(this::loop);
             worker.start();
@@ -124,16 +132,19 @@ public class MonitorService extends Service {
                     ping = p;
                     medianSpeed = a.length == 0 ? -1 : a[a.length / 2];
                     // Verlauf für die Kurve in der App (begrenzt, damit die Prefs klein bleiben).
+                    // Read-Modify-Write: gegen parallele Schreiber (manueller Versand) sperren.
                     if (medianSpeed >= 0) {
-                        String h = prefs.getString("speedHistory", "");
-                        String[] parts = h.split(";");
-                        StringBuilder sb = new StringBuilder();
-                        for (int k = Math.max(0, parts.length - 119); k < parts.length; k++) {
-                            if (!parts[k].isEmpty()) sb.append(parts[k]).append(';');
+                        synchronized (prefs) {
+                            String h = prefs.getString("speedHistory", "");
+                            String[] parts = h.split(";");
+                            StringBuilder sb = new StringBuilder();
+                            for (int k = Math.max(0, parts.length - 119); k < parts.length; k++) {
+                                if (!parts[k].isEmpty()) sb.append(parts[k]).append(';');
+                            }
+                            sb.append(System.currentTimeMillis()).append(':')
+                                    .append(String.format(java.util.Locale.US, "%.2f", medianSpeed));
+                            prefs.edit().putString("speedHistory", sb.toString()).apply();
                         }
-                        sb.append(System.currentTimeMillis()).append(':')
-                                .append(String.format(java.util.Locale.US, "%.2f", medianSpeed));
-                        prefs.edit().putString("speedHistory", sb.toString()).apply();
                     }
                     lastSpeed = s;
                     lastMeasure = System.currentTimeMillis();
@@ -152,17 +163,17 @@ public class MonitorService extends Service {
                             String.format(uiLocale(), "%.0f", blockMb));
                 }
                 // Für Widget und Kachel: Werte auch außerhalb des Prozesses verfügbar.
-                prefs.edit()
-                        .putString("wSpeed", medianSpeed < 0 ? null
-                                : String.format(uiLocale(), "%.1f", medianSpeed))
-                        .putString("wBlock", blockMb < 0 ? null
-                                : String.format(uiLocale(), "%.0f", blockMb))
-                        .apply();
-                NetzWidget.update(this);
+                publishWidgetValues();
                 ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
                         .notify(NOTIF_ID, notification(text));
             } catch (Throwable t) {
-                // Eine kaputte Runde darf die Überwachung nie beenden.
+                // Eine kaputte Runde darf die Überwachung nie beenden - aber
+                // ein dauerhaft scheiternder Loop soll nicht unsichtbar sein.
+                long nowLog = System.currentTimeMillis();
+                if (nowLog - lastErrorLog > 300000L) {
+                    lastErrorLog = nowLog;
+                    android.util.Log.w("netzmonitor", "Messrunde fehlgeschlagen", t);
+                }
             }
             try {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
@@ -192,8 +203,13 @@ public class MonitorService extends Service {
     private void autoRule(boolean freshSpeed, double s) {
         long now = System.currentTimeMillis();
         long bytes = mobileBytes();
-        long blockStart = prefs.getLong("blockStart", 0);
-        if (bytes < blockStart) blockStart = bytes;   // Neustart: Zähler war weg
+        long storedBlockStart = prefs.getLong("blockStart", 0);
+        long blockStart = SendBudget.effectiveBlockStart(storedBlockStart, bytes);
+        if (blockStart != storedBlockStart) {
+            // Neustart: Der Zähler war weg. Die Korrektur muss in die Prefs,
+            // sonst rechnet jede folgende Runde wieder mit dem alten Stand.
+            prefs.edit().putLong("blockStart", blockStart).putLong("blockAt", now).apply();
+        }
 
         // Ohne bekannten Block-Start (erster Start) ab jetzt zählen.
         if (blockStart == 0) {
@@ -204,7 +220,7 @@ public class MonitorService extends Service {
         boolean auto = prefs.getBoolean("auto", false);
         if (!auto || !isMobile()) {
             blockMb = (bytes - blockStart) / 1048576.0;
-            if (auto) lastAction = getString(R.string.action_wlan);
+            if (auto) setAction(getString(R.string.action_wlan));
             return;
         }
 
@@ -217,7 +233,7 @@ public class MonitorService extends Service {
                         .putLong("pendingSend", 0).putLong("lastConfirm", now)
                         .putLong("resendFor", 0)
                         .putInt("blocks", prefs.getInt("blocks", 0) + 1).apply();
-                lastAction = getString(R.string.action_confirmed);
+                setAction(getString(R.string.action_confirmed));
             } else if (now - pending > RESEND_AFTER_MS
                     && prefs.getLong("resendFor", 0) != pending) {
                 // Keine Bestätigung: einmal erneut senden.
@@ -238,22 +254,24 @@ public class MonitorService extends Service {
                 send(now, getString(R.string.reason_volume), false);
                 return;
             }
-            lastAction = getString(R.string.action_wait);
+            setAction(getString(R.string.action_wait));
             return;
         }
 
         // 3) Sicherheitsnetz Geschwindigkeit.
         if (freshSpeed) {
-            lowStreak = (s >= 0 && s < SLOW_MBPS) ? lowStreak + 1 : 0;
+            // Die Langsam-Regel gilt fürs Mobilfunknetz - WLAN-Messungen zählen nicht.
+            lowStreak = (isMobile() && s >= 0 && s < SLOW_MBPS) ? lowStreak + 1 : 0;
         }
         if (lowStreak >= 2) {
             if (canSend(now, false)) {
                 send(now, getString(R.string.reason_slow), false);
             } else {
-                lastAction = getString(R.string.action_wait);
+                setAction(getString(R.string.action_wait));
             }
-        } else if (lastAction.isEmpty()) {
-            lastAction = getString(R.string.action_ok);
+        } else {
+            // Immer den aktuellen Zustand zeigen statt des letzten Ereignisses.
+            setAction(getString(R.string.action_ok));
         }
     }
 
@@ -264,43 +282,49 @@ public class MonitorService extends Service {
      * Der eine Wiederholungsversuch (3 Minuten) umgeht den Mindestabstand.
      */
     private boolean canSend(long now, boolean resend) {
-        long last = prefs.getLong("lastSend", 0);
-        long lastConfirm = prefs.getLong("lastConfirm", 0);
-        boolean confirmedSinceSend = lastConfirm > 0 && lastConfirm >= last;
-        if (!resend && !confirmedSinceSend && last > 0 && now - last < MIN_GAP_MS) return false;
-        long hourStart = prefs.getLong("hourStart", 0);
-        int hourCount = prefs.getInt("hourCount", 0);
-        if (now - hourStart > 3600000L) {
-            hourStart = now;
-            hourCount = 0;
-        }
-        return hourCount < MAX_SENDS_PER_HOUR;
+        return SendBudget.canSend(now, prefs.getLong("lastSend", 0), prefs.getLong("lastConfirm", 0),
+                prefs.getLong("hourStart", 0), prefs.getInt("hourCount", 0), resend);
     }
 
     private void send(long now, String reason, boolean resend) {
-        long hourStart = prefs.getLong("hourStart", 0);
-        int hourCount = prefs.getInt("hourCount", 0);
-        if (now - hourStart > 3600000L) {
-            hourStart = now;
-            hourCount = 0;
-        }
+        long[] win = SendBudget.rollWindow(now, prefs.getLong("hourStart", 0), prefs.getInt("hourCount", 0));
+        long hourStart = win[0];
+        int hourCount = (int) win[1];
         lowStreak = 0;
-        SharedPreferences.Editor edit = prefs.edit()
-                .putLong("hourStart", hourStart).putInt("hourCount", hourCount + 1)
-                .putLong("lastSend", now).putLong("lastAuto", now);
-        // Die Wiederholung hält am ursprünglichen Sendezeitpunkt fest, damit
-        // eine verspätete Bestätigung noch als Bestätigung erkannt wird.
-        long pending = prefs.getLong("pendingSend", 0);
-        if (!resend || pending == 0) edit.putLong("pendingSend", now);
-        if (resend) edit.putLong("resendFor", pending > 0 ? pending : now);
-        edit.apply();
+        synchronized (prefs) {
+            SharedPreferences.Editor edit = prefs.edit()
+                    .putLong("hourStart", hourStart).putInt("hourCount", hourCount + 1)
+                    .putLong("lastSend", now).putLong("lastAuto", now);
+            // Die Wiederholung hält am ursprünglichen Sendezeitpunkt fest, damit
+            // eine verspätete Bestätigung noch als Bestätigung erkannt wird.
+            long pending = prefs.getLong("pendingSend", 0);
+            if (!resend || pending == 0) edit.putLong("pendingSend", now);
+            if (resend) edit.putLong("resendFor", pending > 0 ? pending : now);
+            edit.apply();
+        }
         // Ohne SMS-Leserecht können wir o2 nicht abfragen: dann zählt der
         // Block einfach ab dem Sendezeitpunkt neu.
         if (activationCount(this) < 0) {
             prefs.edit().putLong("blockStart", mobileBytes()).putLong("blockAt", now).apply();
         }
-        lastAction = reason;
-        sendWeiter(this, true);
+        boolean ok = sendWeiter(this, true);
+        rememberSend(ok ? reason : getString(R.string.action_send_failed));
+        setAction(ok ? reason : getString(R.string.action_send_failed));
+    }
+
+    /** Kurzer Verlauf der letzten Sends (max. 3) für die Startseite. */
+    private void rememberSend(String reason) {
+        synchronized (prefs) {
+            String h = prefs.getString("sendHistory", "");
+            String[] parts = h.isEmpty() ? new String[0] : h.split("\\|");
+            StringBuilder sb = new StringBuilder();
+            for (int i = Math.max(0, parts.length - 2); i < parts.length; i++) {
+                if (!parts[i].isEmpty()) sb.append(parts[i]).append('|');
+            }
+            String time = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date());
+            sb.append(time).append(' ').append(reason);
+            prefs.edit().putString("sendHistory", sb.toString()).apply();
+        }
     }
 
     private long mobileBytes() {
@@ -312,6 +336,17 @@ public class MonitorService extends Service {
     /** Zahlen im selben Format wie die gerade angezeigte Sprache. */
     private Locale uiLocale() {
         return getResources().getConfiguration().getLocales().get(0);
+    }
+
+    /** Widget/Kachel nur bei echter Wertänderung neu schreiben und wecken. */
+    private void publishWidgetValues() {
+        String speed = medianSpeed < 0 ? null : String.format(uiLocale(), "%.1f", medianSpeed);
+        String block = blockMb < 0 ? null : String.format(uiLocale(), "%.0f", blockMb);
+        if (java.util.Objects.equals(prefs.getString("wSpeed", null), speed)
+                && java.util.Objects.equals(prefs.getString("wBlock", null), block)) return;
+        prefs.edit().putString("wSpeed", speed).putString("wBlock", block)
+                .putLong("wAt", System.currentTimeMillis()).apply();
+        NetzWidget.update(this);
     }
 
     private boolean isMobile() {
@@ -327,9 +362,9 @@ public class MonitorService extends Service {
     /** Kam seit {@code since} eine o2-Bestätigung? */
     private boolean confirmedSince(long since) {
         try (android.database.Cursor cur = getContentResolver().query(
-                android.provider.Telephony.Sms.CONTENT_URI, null,
-                "address = ? AND body LIKE ? AND date > ?",
-                new String[]{SMS_NUMBER, "%Zusatzvolumen wurde erfolgreich aktiviert%",
+                android.provider.Telephony.Sms.CONTENT_URI, new String[]{"_id"},
+                "address LIKE ? AND body LIKE ? AND date > ?",
+                new String[]{"%" + SMS_NUMBER + "%", "%Zusatzvolumen wurde erfolgreich aktiviert%",
                         String.valueOf(since)}, null)) {
             return cur != null && cur.getCount() > 0;
         } catch (Exception e) {
@@ -345,9 +380,9 @@ public class MonitorService extends Service {
         c.set(java.util.Calendar.SECOND, 0);
         c.set(java.util.Calendar.MILLISECOND, 0);
         try (android.database.Cursor cur = ctx.getContentResolver().query(
-                android.provider.Telephony.Sms.CONTENT_URI, null,
-                "address = ? AND body LIKE ? AND date >= ?",
-                new String[]{SMS_NUMBER, "%Zusatzvolumen wurde erfolgreich aktiviert%",
+                android.provider.Telephony.Sms.CONTENT_URI, new String[]{"_id"},
+                "address LIKE ? AND body LIKE ? AND date >= ?",
+                new String[]{"%" + SMS_NUMBER + "%", "%Zusatzvolumen wurde erfolgreich aktiviert%",
                         String.valueOf(c.getTimeInMillis())}, null)) {
             return cur == null ? -1 : cur.getCount();
         } catch (Exception e) {
@@ -462,28 +497,47 @@ public class MonitorService extends Service {
         return SmsManager.getDefault();
     }
 
-    static void sendWeiter(Context ctx, boolean automatic) {
+    static boolean sendWeiter(Context ctx, boolean automatic) {
+        boolean ok = false;
         String msg;
         try {
+            SharedPreferences p = ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
             if (!automatic) {
                 // Spam-Schutz: höchstens eine manuelle SMS pro Minute.
-                SharedPreferences p = ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);
-                long now = System.currentTimeMillis();
-                if (now - p.getLong("lastManual", 0) < 60000L) {
-                    postToast(ctx, ctx.getString(R.string.manual_wait));
-                    return;
+                long since = now - p.getLong("lastManual", 0);
+                if (since < 60000L) {
+                    postToast(ctx, ctx.getString(R.string.manual_wait_in, (60000L - since + 999) / 1000));
+                    return false;
                 }
-                p.edit().putLong("lastManual", now).apply();
+                // Manuelle Sends laufen über dieselbe Buchführung wie automatische -
+                // sonst kennt der Dienst sie nicht und schickt doppelt.
+                synchronized (p) {
+                    long[] win = SendBudget.rollWindow(now, p.getLong("hourStart", 0), p.getInt("hourCount", 0));
+                    long hourStart = win[0];
+                    int hourCount = (int) win[1];
+                    if (hourCount >= SendBudget.MAX_PER_HOUR) {
+                        postToast(ctx, ctx.getString(R.string.manual_wait));
+                        return false;
+                    }
+                    p.edit().putLong("lastManual", now).putLong("hourStart", hourStart)
+                            .putInt("hourCount", hourCount + 1)
+                            .putLong("lastSend", now).putLong("pendingSend", now).apply();
+                }
             }
             PendingIntent sent = PendingIntent.getBroadcast(ctx, 0,
                     new Intent(ctx, SmsStatusReceiver.class), PendingIntent.FLAG_IMMUTABLE);
             smsManager(ctx).sendTextMessage(SMS_NUMBER, null, SMS_TEXT, sent, null);
+            ok = true;
             msg = ctx.getString(automatic ? R.string.toast_sent_auto : R.string.toast_sent);
         } catch (Exception e) {
-            msg = ctx.getString(R.string.toast_send_failed, String.valueOf(e.getMessage()));
+            // Rohe Exception-Texte sind für Nutzer nichts - ins Log damit.
+            android.util.Log.w("netzmonitor", "SMS-Versand fehlgeschlagen", e);
+            msg = ctx.getString(R.string.action_send_failed);
         }
         // Der Dienst läuft in einem eigenen Thread: Toasts nur über den Haupt-Thread zeigen.
         postToast(ctx, msg);
+        return ok;
     }
 
     private static void postToast(Context ctx, String msg) {
@@ -494,6 +548,7 @@ public class MonitorService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        startedAt = 0;
         if (worker != null) worker.interrupt();
         super.onDestroy();
     }

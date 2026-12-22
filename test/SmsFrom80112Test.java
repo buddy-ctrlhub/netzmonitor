@@ -20,12 +20,17 @@ public class SmsFrom80112Test {
         // Absender im Titel (typisch Samsung)
         eq("Titel 80112", true,
                 SmsRules.from80112("80112", "Ihr Zusatzvolumen ist da", "80112 Ihr Zusatzvolumen ist da"));
-        // Absender am Anfang des Textes (typisch andere Geräte)
-        eq("Text beginnt mit 80112", true,
+        // Absender mit Zusatz im Titel
+        eq("Titel 80112 – o2", true,
+                SmsRules.from80112("80112 – o2", "1 GB gebucht", "80112 – o2 1 GB gebucht"));
+        // Zahl am Textanfang ist KEIN Absender: eine fremde SMS darf nicht gelöscht werden
+        eq("Text beginnt mit 80112 (kein Absender)", false,
                 SmsRules.from80112("Nachricht", "80112: 1 GB gebucht", "Nachricht 80112: 1 GB gebucht"));
         // Erwähnung mitten im Text reicht NICHT
         eq("fremde SMS erwähnt 80112", false,
                 SmsRules.from80112("Mama", "Ruf mich zurück 80112", "Mama Ruf mich zurück 80112"));
+        eq("Code einer fremden App", false,
+                SmsRules.from80112("Shop", "Dein Code: 80112", "Shop Dein Code: 80112"));
         // Bekannte Bestätigung wird immer verworfen
         eq("Bestätigung ohne Absender", true,
                 SmsRules.from80112("Info", mark, "Info " + mark));

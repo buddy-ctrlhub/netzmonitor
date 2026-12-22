@@ -15,12 +15,17 @@ public class NetzTile extends TileService {
 
     @Override
     public void onClick() {
+        openApp(this);
+    }
+
+    /** Kachel-Klick: Panel zuklappen, wenn das geht – sonst einfach starten. */
+    private static void openApp(TileService s) {
+        android.content.Intent intent = new android.content.Intent(s, MainActivity.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            startActivityAndCollapse(new android.content.Intent(this, MainActivity.class)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            s.startActivityAndCollapse(intent);
         } catch (Exception e) {
-            startActivity(new android.content.Intent(this, MainActivity.class)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            s.startActivity(intent);
         }
     }
 
@@ -29,7 +34,7 @@ public class NetzTile extends TileService {
         if (t == null) return;
         SharedPreferences p = s.getSharedPreferences("netzmonitor", MODE_PRIVATE);
         String speed = p.getString("wSpeed", null);
-        t.setLabel(speed != null ? speed + " Mbps" : "Netz");
+        t.setLabel(speed != null ? speed + " Mbps" : s.getString(R.string.tile_label));
         t.setIcon(Icon.createWithResource(s, R.mipmap.ic_launcher));
         t.setState(speed != null ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.updateTile();

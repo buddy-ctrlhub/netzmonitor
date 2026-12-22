@@ -10,7 +10,6 @@
     <string name="label_added">HINZUGEFÜGT (SEIT 0 UHR)</string>
     <string name="added_none">noch nichts nachgebucht</string>
     <string name="added_count">%1$s× „Weiter“ heute</string>
-    <string name="err_sms_access">SMS-Zugriff fehlt</string>
     <string name="btn_send_weiter">„Weiter“ an 80112 senden</string>
     <string name="err_sms_permission">SMS-Berechtigung fehlt</string>
     <string name="auto_check">Automatisch nachbuchen (bei 789 MB oder langsamem Netz)</string>
@@ -56,4 +55,26 @@
     <string name="sms_err_radio_off">Flugmodus – SMS nicht gesendet</string>
     <string name="sms_err_rejected">Netz hat die SMS abgelehnt</string>
     <string name="sms_err_generic">SMS fehlgeschlagen (%1$d)</string>
+    <string name="settings_general">ALLGEMEIN</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_speed_interval">Speedtest-Intervall (Datenverbrauch)</string>
+    <string name="settings_done">Fertig</string>
+    <string name="speed_default">Standard (1 Min / 5 Min im Standby)</string>
+    <string name="speed_off">Aus</string>
+    <string name="speed_1min">1 Minute</string>
+    <string name="speed_5min">5 Minuten</string>
+    <string name="speed_15min">15 Minuten</string>
+    <string name="tile_label">Netz</string>
+    <string name="widget_stale">veraltet – App öffnen</string>
+    <string name="chart_empty">Noch kein Verlauf</string>
+    <string name="chart_max">max %1$s Mbps</string>
+    <string name="action_send_failed">SMS fehlgeschlagen</string>
+    <string name="block_started">Block seit %1$s</string>
+    <string name="last_confirm">letzte Bestätigung %1$s</string>
+    <string name="service_running">Dienst läuft seit %1$s</string>
+    <string name="service_off">Dienst aus – Automatik inaktiv</string>
+    <string name="chart_min">min %1$s Mbps</string>
+    <string name="update_never">Nicht mehr zeigen</string>
+    <string name="manual_wait_in">Bitte kurz warten – in %1$d s wieder möglich</string>
+    <string name="err_permission_settings">Berechtigung dauerhaft verweigert – bitte in den App-Einstellungen erlauben.</string>
 </resources>

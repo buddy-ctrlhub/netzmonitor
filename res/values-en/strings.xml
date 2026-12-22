@@ -10,7 +10,6 @@
     <string name="label_added">ADDED (SINCE MIDNIGHT)</string>
     <string name="added_none">nothing added yet</string>
     <string name="added_count">%1$s× “Weiter” today</string>
-    <string name="err_sms_access">No SMS access</string>
     <string name="btn_send_weiter">Send “Weiter” to 80112</string>
     <string name="err_sms_permission">SMS permission missing</string>
     <string name="auto_check">Top up automatically (at 789 MB or slow network)</string>
@@ -56,4 +55,26 @@
     <string name="sms_err_radio_off">Airplane mode – SMS not sent</string>
     <string name="sms_err_rejected">Network rejected the SMS</string>
     <string name="sms_err_generic">SMS failed (%1$d)</string>
+    <string name="settings_general">GENERAL</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_speed_interval">Speed test interval (data usage)</string>
+    <string name="settings_done">Done</string>
+    <string name="speed_default">Default (1 min / 5 min in standby)</string>
+    <string name="speed_off">Off</string>
+    <string name="speed_1min">1 minute</string>
+    <string name="speed_5min">5 minutes</string>
+    <string name="speed_15min">15 minutes</string>
+    <string name="tile_label">Network</string>
+    <string name="widget_stale">stale – open app</string>
+    <string name="chart_empty">No history yet</string>
+    <string name="chart_max">max %1$s Mbps</string>
+    <string name="action_send_failed">SMS failed</string>
+    <string name="block_started">Block since %1$s</string>
+    <string name="last_confirm">last confirmation %1$s</string>
+    <string name="service_running">Service running since %1$s</string>
+    <string name="service_off">Service off – automatic top-up inactive</string>
+    <string name="chart_min">min %1$s Mbps</string>
+    <string name="update_never">Don’t show again</string>
+    <string name="manual_wait_in">Please wait – available again in %1$d s</string>
+    <string name="err_permission_settings">Permission permanently denied – please allow it in the app settings.</string>
 </resources>

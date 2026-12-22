@@ -26,10 +26,9 @@ public class SmsStatusReceiver extends BroadcastReceiver {
             case android.telephony.SmsManager.RESULT_ERROR_RADIO_OFF:
                 text = ctx.getString(R.string.sms_err_radio_off);
                 break;
-            case android.telephony.SmsManager.RESULT_ERROR_GENERIC_FAILURE:
-                text = ctx.getString(R.string.sms_err_rejected);
-                break;
             default:
+                // GENERIC_FAILURE heißt alles Mögliche (Guthaben, Nummer, Netz):
+                // lieber neutral mit Code melden als „Netz hat abgelehnt" behaupten.
                 text = ctx.getString(R.string.sms_err_generic, getResultCode());
                 break;
         }

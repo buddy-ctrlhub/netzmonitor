@@ -11,5 +11,8 @@ OUT=$P/build/test
 rm -rf "$OUT" && mkdir -p "$OUT"
 javac -classpath "$JAR" -d "$OUT" \
   "$P/java/com/buddyapps/netzmonitor/SmsRules.java" \
-  "$P/test/SmsFrom80112Test.java"
+  "$P/java/com/buddyapps/netzmonitor/SendBudget.java" \
+  "$P/test/SmsFrom80112Test.java" \
+  "$P/test/SendBudgetTest.java"
 java -classpath "$OUT:$JAR" com.buddyapps.netzmonitor.SmsFrom80112Test
+java -classpath "$OUT:$JAR" com.buddyapps.netzmonitor.SendBudgetTest

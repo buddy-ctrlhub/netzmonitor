@@ -19,10 +19,13 @@ public class NetzWidget extends AppWidgetProvider {
         SharedPreferences p = c.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE);
         String speed = p.getString("wSpeed", null);
         String block = p.getString("wBlock", null);
+        // Ohne laufenden Dienst bleiben die Prefs stehen: nach 10 Minuten sind
+        // die Werte veraltet und werden nicht mehr als aktuell dargestellt.
+        boolean fresh = System.currentTimeMillis() - p.getLong("wAt", 0) < 10 * 60 * 1000L;
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_netz);
-        v.setTextViewText(R.id.widget_value, speed != null ? speed + " Mbps" : "–");
-        v.setTextViewText(R.id.widget_sub, block != null ? block + " MB Block" : "o2");
+        v.setTextViewText(R.id.widget_value, fresh && speed != null ? speed + " Mbps" : "–");
+        v.setTextViewText(R.id.widget_sub, fresh && block != null ? block + " MB Block" : c.getString(R.string.widget_stale));
 
         PendingIntent open = PendingIntent.getActivity(c, 0,
                 new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE

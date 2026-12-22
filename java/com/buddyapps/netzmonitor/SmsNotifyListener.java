@@ -44,7 +44,7 @@ public class SmsNotifyListener extends NotificationListenerService {
         if (n == null || n.extras == null) return;
         // Gruppenzusammenfassungen tragen keinen Absender.
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
-        if (!isSmsApp(sbn.getPackageName())) return;
+        if (!isSmsApp(sbn.getPackageName(), n)) return;
 
         Bundle x = n.extras;
         String title = str(x.getCharSequence(Notification.EXTRA_TITLE));
@@ -102,11 +102,17 @@ public class SmsNotifyListener extends NotificationListenerService {
         return SmsRules.from80112(title, body, all);
     }
 
-    private boolean isSmsApp(String pkg) {
+    /**
+     * Nur die Standard-SMS-App darf hier Popups verlieren. Ohne gesetzte
+     * Standard-App (selten) zählt zusätzlich die Nachrichten-Kategorie –
+     * eine fremde App mit „80112" im Text reicht nie.
+     */
+    private boolean isSmsApp(String pkg, Notification n) {
         String def = Telephony.Sms.getDefaultSmsPackage(this);
-        if (def != null && def.equals(pkg)) return true;
+        if (def != null) return def.equals(pkg);
         String p = pkg.toLowerCase(Locale.ROOT);
-        return p.contains("messag") || p.contains("sms") || p.contains("mms");
+        boolean looksLikeMessaging = p.contains("messag") || p.contains("sms") || p.contains("mms");
+        return looksLikeMessaging && Notification.CATEGORY_MESSAGE.equals(n.category);
     }
 
     /** Ist der Benachrichtigungszugriff in den Android-Einstellungen aktiv? */
