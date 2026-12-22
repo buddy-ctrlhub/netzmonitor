@@ -110,6 +110,7 @@ public class MainActivity extends Activity {
         int sel = 1;
         for (int i = 0; i < vals.length; i++) if (cur == vals[i]) sel = i;
         sp.setSelection(sel);
+        // Listener erst danach setzen - sonst speichert das Öffnen schon einen Wert.
         sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View v, int pos, long id) {
