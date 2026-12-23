@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">NetzMonitor</string>
     <string name="label_speed">السرعة</string>
-    <string name="unit_down"> ميغابت/ث ↓</string>
+    <string name="unit_down">ميغابت/ث ↓</string>
     <string name="fmt_up">↑ %1$s ميغابت/ث</string>
     <string name="label_ping">زمن الاستجابة</string>
     <string name="label_data">الاستهلاك</string>
@@ -12,7 +12,7 @@
     <string name="added_count">‏%1$s× «Weiter» اليوم</string>
     <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
     <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
-    <string name="auto_check">تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
+    <string name="auto_check">إعادة تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
     <string name="auto_hint">تفحص كل 15 ثانية. عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. وإعادة إرسال واحدة إن لم تؤكد o2.</string>
     <string name="update_title">يتوفر تحديث</string>
     <string name="update_msg">صدر NetzMonitor %1$d – لديك %2$d.</string>
@@ -27,7 +27,7 @@
     <string name="toast_sent">أُرسلت «Weiter» إلى 80112</string>
     <string name="toast_sent_auto">تلقائيًا: أُرسلت «Weiter» إلى 80112</string>
     <string name="toast_send_failed">فشل الإرسال: %1$s</string>
-    <string name="label_block">كتلة 1 غيغابايت الحالية</string>
+    <string name="label_block">كتلة الـ1 غيغابايت الحالية</string>
     <string name="block_fmt">%1$s ميغابايت من 1024</string>
     <string name="block_hint">عند 789 ميغابايت تُرسل «Weiter» إلى 80112 تلقائيًا.</string>
     <string name="notif_block"> · %1$s/1024 ميغا</string>
@@ -42,7 +42,7 @@
     <string name="notify_btn_on">وصول الإشعارات مفعّل ✓</string>
     <string name="notify_toast_on">مسموح مسبقًا</string>
     <string name="alert_channel">رسالة غير معروفة من 80112</string>
-    <string name="alert_channel_desc">تُبلغ عن رسائل 80112 التي لا تعرفها التطبيق</string>
+    <string name="alert_channel_desc">تُشعرك برسائل 80112 التي لا يعرفها التطبيق</string>
     <string name="alert_title">رسالة غير معروفة من 80112</string>
     <string name="unknown_fmt">رسالة غير معروفة من 80112: %1$s</string>
     <string name="battery_btn">السماح بالعمل الدائم (إيقاف تحسين البطارية)</string>
@@ -74,7 +74,7 @@
     <string name="service_running">الخدمة تعمل منذ %1$s</string>
     <string name="service_off">الخدمة متوقفة – التعبئة التلقائية غير نشطة</string>
     <string name="chart_min">الأدنى %1$s ميغابت/ث</string>
-    <string name="update_never">عدم العرض مرة أخرى</string>
+    <string name="update_never">لا تعرضها مرة أخرى</string>
     <string name="manual_wait_in">انتظر قليلًا – متاح مجددًا بعد %1$d ثانية</string>
     <string name="err_permission_settings">تم رفض الإذن نهائيًا – يرجى السماح به في إعدادات التطبيق.</string>
 </resources>
