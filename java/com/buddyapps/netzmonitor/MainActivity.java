@@ -46,7 +46,6 @@ public class MainActivity extends Activity {
     private TextView unknownValue;
     private TextView upValue;
     private Button notifyBtn;
-    private CheckBox autoBox;
     private SharedPreferences prefs;
     private NetzChart chart;
     private String lastHistory;
@@ -94,9 +93,11 @@ public class MainActivity extends Activity {
             set(blockMeta, meta.toString());
             set(sendLog, prefs.getString("sendHistory", "").replace('|', '\n'));
             long started = MonitorService.startedAt;
-            set(serviceState, started > 0
-                    ? getString(R.string.service_running, tf.format(new java.util.Date(started)))
-                    : getString(R.string.service_off));
+            if (serviceState != null) {
+                set(serviceState, started > 0
+                        ? getString(R.string.service_running, tf.format(new java.util.Date(started)))
+                        : getString(R.string.service_off));
+            }
             handler.postDelayed(this, 1000);
         }
     };
@@ -152,6 +153,57 @@ public class MainActivity extends Activity {
             }
         });
         box.addView(sp);
+
+        addSection(box, "Hintergrund");
+        TextView hint = new TextView(this);
+        hint.setText(getString(R.string.auto_hint));
+        hint.setTextSize(12);
+        hint.setTextColor(MUTED);
+        hint.setLineSpacing(0, 1.3f);
+        box.addView(hint);
+        serviceState = new TextView(this);
+        serviceState.setTextSize(12);
+        serviceState.setTextColor(MUTED);
+        serviceState.setPaddingRelative(0, dp(4), 0, dp(4));
+        box.addView(serviceState);
+
+        notifyBtn = new Button(this);
+        notifyBtn.setTextSize(14);
+        notifyBtn.setTextColor(ACCENT);
+        notifyBtn.setAllCaps(false);
+        notifyBtn.setStateListAnimator(null);
+        notifyBtn.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
+                rounded(CARD, 16, true), null));
+        notifyBtn.setOnClickListener(v -> {
+            if (SmsNotifyListener.enabled(this)) {
+                Toast.makeText(this, R.string.notify_toast_on, Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            }
+        });
+        box.addView(notifyBtn, matchWrap(dp(6)));
+        refreshNotifyBtn();
+
+        Button battery = new Button(this);
+        battery.setText(R.string.battery_btn);
+        battery.setTextSize(14);
+        battery.setTextColor(ACCENT);
+        battery.setAllCaps(false);
+        battery.setStateListAnimator(null);
+        battery.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
+                rounded(CARD, 16, true), null));
+        battery.setOnClickListener(v -> {
+            android.os.PowerManager pm =
+                    (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                Toast.makeText(this, R.string.battery_toast_on, Toast.LENGTH_SHORT).show();
+            } else {
+                startActivity(new Intent(
+                        android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            }
+        });
+        box.addView(battery, matchWrap(dp(6)));
 
         addSection(box, "Hinweis");
         TextView info = new TextView(this);
@@ -237,7 +289,6 @@ public class MainActivity extends Activity {
                 if (c) startForegroundService(svc);
                 else stopService(svc);
             }
-            if (autoBox != null && !"auto".equals(key)) autoBox.setChecked(c);
         });
         row.addView(sw);
         box.addView(row);
@@ -465,81 +516,6 @@ public class MainActivity extends Activity {
         });
         root.addView(sendBtn, matchWrap(dp(24)));
 
-        LinearLayout autoCard = new LinearLayout(this);
-        autoCard.setOrientation(LinearLayout.VERTICAL);
-        autoCard.setPadding(dp(20), dp(14), dp(20), dp(14));
-        autoCard.setBackground(rounded(CARD, 20, true));
-        autoBox = new CheckBox(this);
-        autoBox.setText(getString(R.string.auto_check));
-        autoBox.setTextSize(16);
-        autoBox.setTextColor(INK);
-        autoBox.setButtonTintList(ColorStateList.valueOf(ACCENT));
-        autoBox.setChecked(prefs.getBoolean("auto", false));
-        autoBox.setOnCheckedChangeListener((b, checked) -> {
-            prefs.edit().putBoolean("auto", checked).apply();
-            Intent svc = new Intent(this, MonitorService.class);
-            if (checked) {
-                startForegroundService(svc);
-            } else {
-                MonitorService.lastAction = "";
-                stopService(svc);
-            }
-        });
-        autoCard.addView(autoBox);
-        TextView hint = new TextView(this);
-        hint.setText(getString(R.string.auto_hint));
-        hint.setTextSize(13);
-        hint.setTextColor(MUTED);
-        hint.setLineSpacing(0, 1.4f);
-        hint.setPaddingRelative(dp(4), 0, 0, dp(4));
-        autoCard.addView(hint);
-        serviceState = new TextView(this);
-        serviceState.setTextSize(13);
-        serviceState.setTextColor(MUTED);
-        serviceState.setPaddingRelative(dp(4), dp(6), 0, 0);
-        autoCard.addView(serviceState);
-        root.addView(autoCard, matchWrap(dp(16)));
-
-        // Ohne diesen Zugriff kann die App die 80112-Popups nicht wegräumen.
-        notifyBtn = new Button(this);
-        notifyBtn.setTextSize(15);
-        notifyBtn.setTextColor(ACCENT);
-        notifyBtn.setAllCaps(false);
-        notifyBtn.setStateListAnimator(null);
-        notifyBtn.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
-                rounded(CARD, 16, true), null));
-        notifyBtn.setOnClickListener(v -> {
-            if (SmsNotifyListener.enabled(this)) {
-                Toast.makeText(this, R.string.notify_toast_on, Toast.LENGTH_SHORT).show();
-            } else {
-                startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-            }
-        });
-        root.addView(notifyBtn, matchWrap(dp(8)));
-        refreshNotifyBtn();
-
-        // Damit Samsung den Hintergrunddienst nicht im Akku-Sparmodus beendet.
-        Button battery = new Button(this);
-        battery.setText(R.string.battery_btn);
-        battery.setTextSize(15);
-        battery.setTextColor(ACCENT);
-        battery.setAllCaps(false);
-        battery.setStateListAnimator(null);
-        battery.setBackground(new RippleDrawable(ColorStateList.valueOf(0x220019A5),
-                rounded(CARD, 16, true), null));
-        battery.setOnClickListener(v -> {
-            android.os.PowerManager pm =
-                    (android.os.PowerManager) getSystemService(POWER_SERVICE);
-            if (pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                Toast.makeText(this, R.string.battery_toast_on, Toast.LENGTH_SHORT).show();
-            } else {
-                startActivity(new Intent(
-                        android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        android.net.Uri.parse("package:" + getPackageName())));
-            }
-        });
-        root.addView(battery, matchWrap(dp(8)));
-
         setContentView(scroll);
 
         java.util.ArrayList<String> missing = new java.util.ArrayList<>();
@@ -635,10 +611,6 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshNotifyBtn();
-        // Der Einstellungen-Dialog kann "auto" umgestellt haben - Schalter nachziehen.
-        if (autoBox != null && autoBox.isChecked() != prefs.getBoolean("auto", false)) {
-            autoBox.setChecked(prefs.getBoolean("auto", false));
-        }
         handler.post(refresh);
         updateAdded();
     }
