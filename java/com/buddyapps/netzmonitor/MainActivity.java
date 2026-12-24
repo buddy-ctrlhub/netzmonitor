@@ -44,7 +44,6 @@ public class MainActivity extends Activity {
     private TextView blockValue;
     private TextView lastValue;
     private TextView unknownValue;
-    private TextView upValue;
     private Button notifyBtn;
     private SharedPreferences prefs;
     private NetzChart chart;
@@ -61,8 +60,6 @@ public class MainActivity extends Activity {
             set(pingValue, MonitorService.ping < 0 ? "…" : MonitorService.ping + " ms");
             set(speedValue, MonitorService.medianSpeed < 0 ? "…"
                     : String.format(uiLocale(), "%.2f", MonitorService.medianSpeed));
-            set(upValue, getString(R.string.fmt_up, MonitorService.upSpeed < 0 ? "…"
-                    : String.format(uiLocale(), "%.2f", MonitorService.upSpeed)));
             String hist = prefs.getString("speedHistory", "");
             if (chart != null && !hist.equals(lastHistory)) { lastHistory = hist; chart.setHistory(hist); }
             set(dataValue, MonitorService.gb < 0 ? "…"
@@ -125,8 +122,8 @@ public class MainActivity extends Activity {
         lbl.setTextColor(INK);
         box.addView(lbl);
 
-        String[] names = {getString(R.string.speed_default), getString(R.string.speed_off), getString(R.string.speed_1min), getString(R.string.speed_5min), getString(R.string.speed_15min)};
-        long[] vals = {-1L, 0L, 60000L, 300000L, 900000L};
+        String[] names = {getString(R.string.speed_default), getString(R.string.speed_off), getString(R.string.speed_5min), getString(R.string.speed_15min), getString(R.string.speed_30min)};
+        long[] vals = {-1L, 0L, 300000L, 900000L, 1800000L};
         long cur = prefs.getLong("speedEvery", -1);
         android.widget.Spinner sp = new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this,
@@ -154,7 +151,7 @@ public class MainActivity extends Activity {
         });
         box.addView(sp);
 
-        addSection(box, "Hintergrund");
+        addSection(box, getString(R.string.section_background));
         TextView hint = new TextView(this);
         hint.setText(getString(R.string.auto_hint));
         hint.setTextSize(12);
@@ -205,9 +202,9 @@ public class MainActivity extends Activity {
         });
         box.addView(battery, matchWrap(dp(6)));
 
-        addSection(box, "Hinweis");
+        addSection(box, getString(R.string.section_note));
         TextView info = new TextView(this);
-        info.setText("Bei 789 MB im laufenden 1-GB-Block schickt die App automatisch \u201eWeiter\u201c an 80112. Ein Speedtest kostet ca. 400 KB Daten.");
+        info.setText(R.string.settings_note);
         info.setTextSize(12);
         info.setTextColor(MUTED);
         info.setLineSpacing(0, 1.3f);
@@ -245,11 +242,15 @@ public class MainActivity extends Activity {
         done.setOnClickListener(v -> d.dismiss());
         sheet.addView(done, matchWrap(dp(12)));
 
-        d.setContentView(sheet);
+        d.setContentView(sheet, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         android.view.Window w = d.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            // Feste Hoehe: mit WRAP_CONTENT kollabierte der ScrollView und die
+            // Schalter (Automatik, Benachrichtigungszugriff, Akku) waren unsichtbar.
+            int h = (int) (getResources().getDisplayMetrics().heightPixels * 0.86f);
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, h);
             w.setGravity(Gravity.BOTTOM);
         }
         d.show();
@@ -324,6 +325,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("netzmonitor", MODE_PRIVATE);
+        MonitorService.migratePrefs(prefs);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
@@ -406,13 +408,6 @@ public class MainActivity extends Activity {
         unit.setPadding(0, 0, 0, dp(10));
         speedRow.addView(unit);
         hero.addView(speedRow);
-        upValue = new TextView(this);
-        upValue.setText(getString(R.string.fmt_up, "–"));
-        upValue.setTextSize(16);
-        upValue.setTextColor(0xCCFFFFFF);
-        upValue.setTypeface(Typeface.MONOSPACE);
-        upValue.setPadding(0, dp(2), 0, 0);
-        hero.addView(upValue);
         chart = new NetzChart(this);
         hero.addView(chart, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(90)));

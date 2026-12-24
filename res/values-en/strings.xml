@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">Send “Weiter” to 80112</string>
     <string name="err_sms_permission">SMS permission missing</string>
     <string name="auto_check">Top up automatically (at 789 MB or slow network)</string>
-    <string name="auto_hint">Checks every 15 seconds. Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops below 1.5 Mbps. One resend if o2 does not confirm.</string>
+    <string name="auto_hint">Checks continuously (about every 10 seconds). Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops below 1.5 Mbps. One resend if o2 does not confirm.</string>
     <string name="update_title">Update available</string>
     <string name="update_msg">NetzMonitor %1$d is out – you have %2$d.</string>
     <string name="update_open">To download page</string>
@@ -59,9 +59,9 @@
     <string name="settings_title">Settings</string>
     <string name="settings_speed_interval">Speed test interval (data usage)</string>
     <string name="settings_done">Done</string>
-    <string name="speed_default">Default (1 min / 5 min in standby)</string>
+    <string name="speed_default">Default (15 min / 60 min in standby)</string>
     <string name="speed_off">Off</string>
-    <string name="speed_1min">1 minute</string>
+    <string name="speed_30min">30 minutes</string>
     <string name="speed_5min">5 minutes</string>
     <string name="speed_15min">15 minutes</string>
     <string name="tile_label">Network</string>
@@ -77,4 +77,7 @@
     <string name="update_never">Don’t show again</string>
     <string name="manual_wait_in">Please wait – available again in %1$d s</string>
     <string name="err_permission_settings">Permission permanently denied – please allow it in the app settings.</string>
+    <string name="settings_note">At 789 MB of the current 1 GB block the app automatically sends “Weiter” to 80112. One speed test uses about 200 KB of data.</string>
+    <string name="section_background">Background</string>
+    <string name="section_note">Note</string>
 </resources>

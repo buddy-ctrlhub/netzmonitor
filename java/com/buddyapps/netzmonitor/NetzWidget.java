@@ -35,10 +35,16 @@ public class NetzWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, NetzWidget.class));
         if (ids != null && ids.length > 0) m.updateAppWidget(ids, v);
-        try {
-            android.service.quicksettings.TileService.requestListeningState(c,
-                    new ComponentName(c, NetzTile.class));
-        } catch (Exception ignored) {
+        // Kachel nur anfassen, wenn sich die Geschwindigkeit geaendert hat -
+        // der Blockwert allein braucht keinen Tile-Dienst-Start.
+        String speedNow = p.getString("wSpeed", null);
+        if (!java.util.Objects.equals(p.getString("wTileSpeed", null), speedNow)) {
+            p.edit().putString("wTileSpeed", speedNow).apply();
+            try {
+                android.service.quicksettings.TileService.requestListeningState(c,
+                        new ComponentName(c, NetzTile.class));
+            } catch (Exception ignored) {
+            }
         }
     }
 

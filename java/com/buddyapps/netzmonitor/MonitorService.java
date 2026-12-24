@@ -49,7 +49,6 @@ public class MonitorService extends Service {
 
     public static volatile long ping = -1;
     public static volatile double medianSpeed = -1;
-    public static volatile double upSpeed = -1;
     public static volatile double gb = -1;
     public static volatile double blockMb = -1;
     public static volatile String lastAction = "";
@@ -70,10 +69,24 @@ public class MonitorService extends Service {
     private int lowStreak = 0;
     private long lastErrorLog = 0;
 
+    /**
+     * Alte Versionen hanno den Speedtest standardmaessig jede Minute laufen
+     * lassen - das kostet rund 600 MB Mobilfunk pro Tag. Wer noch so einen
+     * alten Wert gespeichert hat, bekommt einmalig den neuen Standard.
+     */
+    static void migratePrefs(SharedPreferences p) {
+        if (p.getBoolean("speedMigrated", false)) return;
+        long cur = p.getLong("speedEvery", -1);
+        SharedPreferences.Editor e = p.edit().putBoolean("speedMigrated", true);
+        if (cur > 0 && cur < 300000L) e.remove("speedEvery");
+        e.apply();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         prefs = getSharedPreferences("netzmonitor", MODE_PRIVATE);
+        migratePrefs(prefs);
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_LOW));
@@ -81,7 +94,12 @@ public class MonitorService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(NOTIF_ID, notification(getString(R.string.notif_measuring)));
+        Notification n = notification(getString(R.string.notif_measuring));
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(NOTIF_ID, n);
+        }
         if (startedAt == 0) startedAt = System.currentTimeMillis();
         if (worker == null) {
             worker = new Thread(this::loop);
@@ -98,31 +116,31 @@ public class MonitorService extends Service {
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText(text)
                 .setContentIntent(open)
+                .setOnlyAlertOnce(true)
                 .setOngoing(true)
                 .build();
     }
 
     private void loop() {
-        int tick = 0;
         long lastMeasure = 0;
         double lastSpeed = -1;
+        String lastNotifText = "";
+        long lastNotifAt = 0;
         while (running) {
             boolean fresh = false;
             try {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
                 boolean interactive = pm != null && pm.isInteractive();
                 long now = System.currentTimeMillis();
-                // Speed-Test seltener als die Volumen-Prüfung: er kostet Daten.
+                // Der Speed-Test ist nur das Sicherheitsnetz und kostet Daten.
+                // Standard: 15 Min bei Benutzung, 60 Min im Standby (~20 MB/Tag).
                 long speedEvery = prefs.getLong("speedEvery", -1);
-                // Standard 5 Minuten: jede Messung kostet ~400 KB Daten.
-                if (speedEvery < 0) speedEvery = interactive ? 300000 : 900000;
+                if (speedEvery < 0) speedEvery = interactive ? 15 * 60 * 1000L : 60 * 60 * 1000L;
                 if (speedEvery == 0) speedEvery = Long.MAX_VALUE / 2;
                 long measureEvery = speedEvery;
                 if (lastMeasure == 0 || now - lastMeasure >= measureEvery) {
                     long p = measurePing();
                     double s = measureSpeed();
-                    // Upload nur jede vierte Messung - jede Messung kostet Daten.
-                    if (tick++ % 4 == 0) upSpeed = measureUpload();
                     if (s >= 0) {
                         speeds.addLast(s);
                         if (speeds.size() > 3) speeds.removeFirst();
@@ -164,8 +182,15 @@ public class MonitorService extends Service {
                 }
                 // Für Widget und Kachel: Werte auch außerhalb des Prozesses verfügbar.
                 publishWidgetValues();
-                ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
-                        .notify(NOTIF_ID, notification(text));
+                // Die laufende Benachrichtigung nur bei echter Aenderung und
+                // hoechstens alle 30 Sekunden neu setzen - das spart Akku.
+                if (!text.equals(lastNotifText)
+                        && (lastNotifAt == 0 || now - lastNotifAt >= 30000L)) {
+                    lastNotifText = text;
+                    lastNotifAt = now;
+                    ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
+                            .notify(NOTIF_ID, notification(text));
+                }
             } catch (Throwable t) {
                 // Eine kaputte Runde darf die Überwachung nie beenden - aber
                 // ein dauerhaft scheiternder Loop soll nicht unsichtbar sein.
@@ -182,9 +207,12 @@ public class MonitorService extends Service {
                 long pending = prefs.getLong("pendingSend", 0);
                 long wait;
                 if (pending > 0 && System.currentTimeMillis() - pending < 5 * 60 * 1000L) {
-                    wait = 10000;
+                    wait = 5000;
                 } else {
-                    wait = interactive ? 15000 : 60000;
+                    // Volumen allein aus TrafficStats ist billig; nur der Speedtest
+                    // kostet Daten. 10 s bzw. 20 s schliessen die Luecke
+                    // zwischen 789 MB und der Drosselung bei 1 GB zuverlaessig.
+                    wait = interactive ? 10000 : 20000;
                 }
                 Thread.sleep(wait);
             } catch (InterruptedException e) {
@@ -225,14 +253,15 @@ public class MonitorService extends Service {
         }
 
         // 1) Hat o2 unsere letzte SMS bestätigt? Dann läuft ein neuer 1-GB-Block.
+        // Der Blockstart wurde schon beim Senden gesetzt; hier nur bestätigen,
+        // damit die Bestätigung keinen Verbrauch verschluckt.
         long pending = prefs.getLong("pendingSend", 0);
         if (pending > 0) {
             if (confirmedSince(pending)) {
-                blockStart = bytes;
-                prefs.edit().putLong("blockStart", blockStart).putLong("blockAt", now)
-                        .putLong("pendingSend", 0).putLong("lastConfirm", now)
+                prefs.edit().putLong("pendingSend", 0).putLong("lastConfirm", now)
                         .putLong("resendFor", 0)
                         .putInt("blocks", prefs.getInt("blocks", 0) + 1).apply();
+                blockStart = prefs.getLong("blockStart", bytes);
                 setAction(getString(R.string.action_confirmed));
             } else if (now - pending > RESEND_AFTER_MS
                     && prefs.getLong("resendFor", 0) != pending) {
@@ -261,7 +290,9 @@ public class MonitorService extends Service {
         // 3) Sicherheitsnetz Geschwindigkeit.
         if (freshSpeed) {
             // Die Langsam-Regel gilt fürs Mobilfunknetz - WLAN-Messungen zählen nicht.
-            lowStreak = (isMobile() && s >= 0 && s < SLOW_MBPS) ? lowStreak + 1 : 0;
+            // Auch eine fehlgeschlagene Messung (s < 0) ist im Mobilfunk ein
+            // Warnsignal: gedrosselt oder gar kein Datenfluss mehr.
+            lowStreak = (isMobile() && (s < 0 || s < SLOW_MBPS)) ? lowStreak + 1 : 0;
         }
         if (lowStreak >= 2) {
             if (canSend(now, false)) {
@@ -287,6 +318,22 @@ public class MonitorService extends Service {
     }
 
     private void send(long now, String reason, boolean resend) {
+        boolean ok = sendWeiter(this, true);
+        if (!ok) {
+            // Nicht gesendet: Blockstart bleibt stehen, aber 15 Minuten Pause,
+            // damit die App bei fehlendem Netz nicht im Sekundentakt scheitert.
+            synchronized (prefs) {
+                SharedPreferences.Editor edit = prefs.edit().putLong("lastSend", now);
+                if (resend) {
+                    long pending = prefs.getLong("pendingSend", 0);
+                    edit.putLong("resendFor", pending > 0 ? pending : now);
+                }
+                edit.apply();
+            }
+            rememberSend(getString(R.string.action_send_failed));
+            setAction(getString(R.string.action_send_failed));
+            return;
+        }
         long[] win = SendBudget.rollWindow(now, prefs.getLong("hourStart", 0), prefs.getInt("hourCount", 0));
         long hourStart = win[0];
         int hourCount = (int) win[1];
@@ -295,6 +342,10 @@ public class MonitorService extends Service {
             SharedPreferences.Editor edit = prefs.edit()
                     .putLong("hourStart", hourStart).putInt("hourCount", hourCount + 1)
                     .putLong("lastSend", now).putLong("lastAuto", now);
+            // Der neue 1-GB-Block zählt ab dem Sendezeitpunkt. Das gilt auch,
+            // wenn die o2-Bestätigung nie erkannt wird - sonst würde die App
+            // endlos alle 15 Minuten nachsendern.
+            if (!resend) edit.putLong("blockStart", mobileBytes()).putLong("blockAt", now);
             // Die Wiederholung hält am ursprünglichen Sendezeitpunkt fest, damit
             // eine verspätete Bestätigung noch als Bestätigung erkannt wird.
             long pending = prefs.getLong("pendingSend", 0);
@@ -302,14 +353,8 @@ public class MonitorService extends Service {
             if (resend) edit.putLong("resendFor", pending > 0 ? pending : now);
             edit.apply();
         }
-        // Ohne SMS-Leserecht können wir o2 nicht abfragen: dann zählt der
-        // Block einfach ab dem Sendezeitpunkt neu.
-        if (activationCount(this) < 0) {
-            prefs.edit().putLong("blockStart", mobileBytes()).putLong("blockAt", now).apply();
-        }
-        boolean ok = sendWeiter(this, true);
-        rememberSend(ok ? reason : getString(R.string.action_send_failed));
-        setAction(ok ? reason : getString(R.string.action_send_failed));
+        rememberSend(reason);
+        setAction(reason);
     }
 
     /** Kurzer Verlauf der letzten Sends (max. 3) für die Startseite. */
@@ -344,8 +389,13 @@ public class MonitorService extends Service {
         String block = blockMb < 0 ? null : String.format(uiLocale(), "%.0f", blockMb);
         if (java.util.Objects.equals(prefs.getString("wSpeed", null), speed)
                 && java.util.Objects.equals(prefs.getString("wBlock", null), block)) return;
+        long now = System.currentTimeMillis();
+        boolean speedChanged = !java.util.Objects.equals(prefs.getString("wSpeed", null), speed);
+        // Der Block ändert sich bei Downloads im Sekundentakt - das Widget
+        // braucht das nicht oefter als einmal pro Minute.
+        if (!speedChanged && now - prefs.getLong("wAt", 0) < 60000L) return;
         prefs.edit().putString("wSpeed", speed).putString("wBlock", block)
-                .putLong("wAt", System.currentTimeMillis()).apply();
+                .putLong("wAt", now).apply();
         NetzWidget.update(this);
     }
 
@@ -421,63 +471,48 @@ public class MonitorService extends Service {
     }
 
     /**
-     * Kleine Messung (400 KB). Läuft sie in die Zeitüberschreitung, wird aus
+     * Kleine Messung (200 KB). Läuft sie in die Zeitüberschreitung, wird aus
      * den schon empfangenen Bytes gerechnet - ein gedrosseltes Netz liefert
      * eben genau das: wenige Bytes in viel Zeit. Vorher galt so eine Messung
      * als „unbekannt“ und die Automatik hat nie ausgelöst.
      */
     private double measureSpeed() {
         HttpURLConnection c = null;
-        long t0 = System.nanoTime();
+        long t0 = 0;
         long bytes = 0;
         try {
-            URL url = new URL("https://speed.cloudflare.com/__down?bytes=400000");
+            URL url = new URL("https://speed.cloudflare.com/__down?bytes=200000");
             c = (HttpURLConnection) url.openConnection();
-            c.setConnectTimeout(4000);
-            c.setReadTimeout(8000);
+            c.setConnectTimeout(3000);
+            c.setReadTimeout(5000);
             try (InputStream in = c.getInputStream()) {
                 byte[] buf = new byte[16384];
-                int n;
+                // Erster Block inkl. Verbindung/TLS holen - erst danach die Zeit
+                // starten. Sonst drueckt der Handshake (bei 4G gern 100-400 ms)
+                // die angezeigte Geschwindigkeit kuenstlich nach unten.
+                int n = in.read(buf);
+                if (n <= 0) return -1;
+                bytes += n;
+                t0 = System.nanoTime();
+                long deadline = t0 + 6000000000L;
                 while ((n = in.read(buf)) > 0) {
                     bytes += n;
                     // Harte Obergrenze: im gedrosselten Netz würde der Download sonst
                     // die ganze Messschleife blockieren. Was bis dahin kam, zählt.
-                    if (System.nanoTime() - t0 > 10000000000L) break;
+                    if (System.nanoTime() > deadline) break;
                 }
             }
+            if (t0 == 0) return -1;
             double sec = (System.nanoTime() - t0) / 1e9;
             if (sec <= 0 || bytes <= 0) return -1;
             return bytes * 8.0 / sec / 1e6;
         } catch (Exception e) {
             // Zeitüberschreitung nach ein paar Bytes ist eine gültige, sehr
             // langsame Messung - genau der gedrosselte Zustand.
-            double sec = (System.nanoTime() - t0) / 1e9;
-            if (bytes > 20000 && sec > 0) return bytes * 8.0 / sec / 1e6;
-            return -1;
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
-    private double measureUpload() {
-        HttpURLConnection c = null;
-        try {
-            URL url = new URL("https://speed.cloudflare.com/__up");
-            c = (HttpURLConnection) url.openConnection();
-            c.setConnectTimeout(4000);
-            c.setReadTimeout(8000);
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setFixedLengthStreamingMode(131072);
-            byte[] buf = new byte[16384];
-            long t0 = System.nanoTime();
-            try (java.io.OutputStream out = c.getOutputStream()) {
-                for (int sent = 0; sent < 131072; sent += buf.length) out.write(buf);
+            if (t0 > 0) {
+                double sec = (System.nanoTime() - t0) / 1e9;
+                if (bytes > 20000 && sec > 0) return bytes * 8.0 / sec / 1e6;
             }
-            double sec = (System.nanoTime() - t0) / 1e9;
-            if (sec <= 0) return -1;
-            return 131072 * 8.0 / sec / 1e6;
-        } catch (Exception e) {
             return -1;
         } finally {
             if (c != null) c.disconnect();
@@ -520,9 +555,17 @@ public class MonitorService extends Service {
                         postToast(ctx, ctx.getString(R.string.manual_wait));
                         return false;
                     }
+                    long mb = 0;
+                    try {
+                        long rx = TrafficStats.getMobileRxBytes();
+                        long tx = TrafficStats.getMobileTxBytes();
+                        mb = (rx < 0 ? 0 : rx) + (tx < 0 ? 0 : tx);
+                    } catch (Throwable ignored) {
+                    }
                     p.edit().putLong("lastManual", now).putLong("hourStart", hourStart)
                             .putInt("hourCount", hourCount + 1)
-                            .putLong("lastSend", now).putLong("pendingSend", now).apply();
+                            .putLong("lastSend", now).putLong("pendingSend", now)
+                            .putLong("blockStart", mb).putLong("blockAt", now).apply();
                 }
             }
             PendingIntent sent = PendingIntent.getBroadcast(ctx, 0,

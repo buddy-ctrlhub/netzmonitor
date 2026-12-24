@@ -8,9 +8,12 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
-                && ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE)
-                        .getBoolean("auto", false)) {
+        String a = intent == null ? null : intent.getAction();
+        boolean start = Intent.ACTION_BOOT_COMPLETED.equals(a)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
+                || "android.intent.action.QUICKBOOT_POWERON".equals(a);
+        if (start && ctx.getSharedPreferences("netzmonitor", Context.MODE_PRIVATE)
+                .getBoolean("auto", false)) {
             try {
                 ctx.startForegroundService(new Intent(ctx, MonitorService.class));
             } catch (Exception ignored) {

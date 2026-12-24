@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
     <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
     <string name="auto_check">إعادة تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
-    <string name="auto_hint">تفحص كل 15 ثانية. عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. وإعادة إرسال واحدة إن لم تؤكد o2.</string>
+    <string name="auto_hint">تفحص باستمرار (كل 10 ثوانٍ تقريبًا). عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. وإعادة إرسال واحدة إن لم تؤكد o2.</string>
     <string name="update_title">يتوفر تحديث</string>
     <string name="update_msg">صدر NetzMonitor %1$d – لديك %2$d.</string>
     <string name="update_open">إلى صفحة التنزيل</string>
@@ -59,9 +59,9 @@
     <string name="settings_title">الإعدادات</string>
     <string name="settings_speed_interval">فترة اختبار السرعة (استهلاك البيانات)</string>
     <string name="settings_done">تم</string>
-    <string name="speed_default">افتراضي (دقيقة / 5 دقائق في وضع الاستعداد)</string>
+    <string name="speed_default">افتراضي (15 دقيقة / 60 دقيقة في وضع الاستعداد)</string>
     <string name="speed_off">إيقاف</string>
-    <string name="speed_1min">دقيقة واحدة</string>
+    <string name="speed_30min">30 دقيقة</string>
     <string name="speed_5min">5 دقائق</string>
     <string name="speed_15min">15 دقيقة</string>
     <string name="tile_label">الشبكة</string>
@@ -77,4 +77,7 @@
     <string name="update_never">لا تعرضها مرة أخرى</string>
     <string name="manual_wait_in">انتظر قليلًا – متاح مجددًا بعد %1$d ثانية</string>
     <string name="err_permission_settings">تم رفض الإذن نهائيًا – يرجى السماح به في إعدادات التطبيق.</string>
+    <string name="settings_note">عند استهلاك 789 ميغابايت من كتلة الـ1 غيغابايت الحالية، يرسل التطبيق «Weiter» تلقائيًا إلى 80112. اختبار السرعة يستهلك نحو 200 كيلوبايت.</string>
+    <string name="section_background">الخلفية</string>
+    <string name="section_note">ملاحظة</string>
 </resources>

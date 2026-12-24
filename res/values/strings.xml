@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">„Weiter“ an 80112 senden</string>
     <string name="err_sms_permission">SMS-Berechtigung fehlt</string>
     <string name="auto_check">Automatisch nachbuchen (bei 789 MB oder langsamem Netz)</string>
-    <string name="auto_hint">Prüft alle 15 Sekunden. Sobald 789 MB im Block verbraucht sind, geht „Weiter“ an 80112 – oder wenn das Netz unter 1,5 Mbps fällt. Ohne o2-Bestätigung einmal erneut.</string>
+    <string name="auto_hint">Prüft laufend (ca. alle 10 Sekunden). Sobald 789 MB im Block verbraucht sind, geht „Weiter“ an 80112 – oder wenn das Netz unter 1,5 Mbps fällt. Ohne o2-Bestätigung einmal erneut.</string>
     <string name="update_title">Update verfügbar</string>
     <string name="update_msg">NetzMonitor %1$d ist da – du hast %2$d.</string>
     <string name="update_open">Zur Download-Seite</string>
@@ -59,9 +59,9 @@
     <string name="settings_title">Einstellungen</string>
     <string name="settings_speed_interval">Speedtest-Intervall (Datenverbrauch)</string>
     <string name="settings_done">Fertig</string>
-    <string name="speed_default">Standard (1 Min / 5 Min im Standby)</string>
+    <string name="speed_default">Standard (15 Min / 60 Min im Standby)</string>
     <string name="speed_off">Aus</string>
-    <string name="speed_1min">1 Minute</string>
+    <string name="speed_30min">30 Minuten</string>
     <string name="speed_5min">5 Minuten</string>
     <string name="speed_15min">15 Minuten</string>
     <string name="tile_label">Netz</string>
@@ -77,4 +77,7 @@
     <string name="update_never">Nicht mehr zeigen</string>
     <string name="manual_wait_in">Bitte kurz warten – in %1$d s wieder möglich</string>
     <string name="err_permission_settings">Berechtigung dauerhaft verweigert – bitte in den App-Einstellungen erlauben.</string>
+    <string name="settings_note">Bei 789 MB im laufenden 1-GB-Block schickt die App automatisch „Weiter“ an 80112. Ein Speedtest kostet ca. 200 KB Daten.</string>
+    <string name="section_background">Hintergrund</string>
+    <string name="section_note">Hinweis</string>
 </resources>
