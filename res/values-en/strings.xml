@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">Send “Weiter” to 80112</string>
     <string name="err_sms_permission">SMS permission missing</string>
     <string name="auto_check">Top up automatically (at 789 MB or slow network)</string>
-    <string name="auto_hint">Checks continuously (once per second while data is flowing). Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops to throttled levels (below 0.25 Mbps). One resend if o2 does not confirm.</string>
+    <string name="auto_hint">Checks while data is flowing. At 789 MB in the block or on a very slow network, “Weiter” is sent to 80112.</string>
     <string name="update_title">Update available</string>
     <string name="update_msg">NetzMonitor %1$d is out – you have %2$d.</string>
     <string name="update_open">To download page</string>
@@ -57,7 +57,7 @@
     <string name="sms_err_generic">SMS failed (%1$d)</string>
     <string name="settings_general">GENERAL</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_speed_interval">Speed test interval (data usage)</string>
+    <string name="settings_speed_interval">Speed test interval</string>
     <string name="settings_done">Done</string>
     <string name="speed_default">Default (15 min / 60 min in standby)</string>
     <string name="speed_off">Off</string>
@@ -77,7 +77,16 @@
     <string name="update_never">Don’t show again</string>
     <string name="manual_wait_in">Please wait – available again in %1$d s</string>
     <string name="err_permission_settings">Permission permanently denied – please allow it in the app settings.</string>
-    <string name="settings_note">At 789 MB of the current 1 GB block the app automatically sends “Weiter” to 80112. One speed test uses about 200 KB of data.</string>
+    <string name="settings_note">One speed test uses about 200 KB of data.</string>
     <string name="section_background">Background</string>
     <string name="section_note">Note</string>
+    <string name="speed_interval_note">Default: 15 min, 60 min in standby</string>
+    <string name="block_mb_fmt">%1$s MB</string>
+    <string name="block_of_fmt">of 1024 MB</string>
+    <string name="last_send_fmt">Last sent: %1$s</string>
+    <string name="notify_row">Hide 80112 notifications</string>
+    <string name="notify_row_sub">Allow notification access</string>
+    <string name="battery_row">Permanent operation</string>
+    <string name="battery_row_sub">Turn off battery optimization</string>
+    <string name="state_on">✓ Active</string>
 </resources>
