@@ -280,6 +280,15 @@ public class MainActivity extends Activity {
         speedNote.setPadding(0, dp(6), 0, 0);
         speedBox.addView(speedNote);
         general.addView(speedBox);
+        divider(general);
+        String ver = "";
+        try {
+            ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+        }
+        addAction(general, getString(R.string.update_check),
+                getString(R.string.update_version, ver == null ? "" : ver),
+                "›", MUTED, () -> Updater.checkNow(this));
         box.addView(general, matchWrap(dp(2)));
 
         // Datenhinweis direkt unter der Gruppe statt als eigene Sektion.
@@ -863,7 +872,7 @@ public class MainActivity extends Activity {
         if (prefs.getBoolean("auto", false)) {
             startForegroundService(new Intent(this, MonitorService.class));
         }
-        checkUpdate();
+        Updater.check(this);
     }
 
     @Override
@@ -883,57 +892,10 @@ public class MainActivity extends Activity {
         updateAdded();
     }
 
-    // Fragt nach, wenn im Repo eine neuere versionCode steht als die installierte.
-    private void checkUpdate() {
-        // Ein Netzabruf pro Start ist zu viel: höchstens einmal pro Tag nachsehen.
-        long lastCheck = prefs.getLong("updateCheckedAt", 0);
-        if (System.currentTimeMillis() - lastCheck < 24 * 3600 * 1000L) return;
-        prefs.edit().putLong("updateCheckedAt", System.currentTimeMillis()).apply();
-        new Thread(() -> {
-            try {
-                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
-                        "https://raw.githubusercontent.com/buddy-ctrlhub/netzmonitor/main/app.properties").openConnection();
-                c.setConnectTimeout(5000);
-                c.setReadTimeout(5000);
-                StringBuilder sb = new StringBuilder();
-                try (java.io.BufferedReader r = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(c.getInputStream(), "UTF-8"))) {
-                    String line;
-                    while ((line = r.readLine()) != null) sb.append(line).append('\n');
-                }
-                java.util.regex.Matcher m = java.util.regex.Pattern
-                        .compile("versionCode=(\\d+)").matcher(sb);
-                if (!m.find()) return;
-                int remote = Integer.parseInt(m.group(1));
-                android.content.pm.PackageInfo pi = getPackageManager()
-                        .getPackageInfo(getPackageName(), 0);
-                int local = android.os.Build.VERSION.SDK_INT >= 28
-                        ? (int) pi.getLongVersionCode() : pi.versionCode;
-                if (remote > local) {
-                    if (prefs.getInt("updateSkip", -1) == remote) return;
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        new android.app.AlertDialog.Builder(this)
-                                .setTitle(R.string.update_title)
-                                .setMessage(getString(R.string.update_msg, remote, local))
-                                .setPositiveButton(R.string.update_open, (d, w) -> startActivity(
-                                        new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
-                                                "https://github.com/buddy-ctrlhub/netzmonitor/releases"))))
-                                .setNegativeButton(R.string.update_later, null)
-                                .setNeutralButton(R.string.update_never,
-                                        (d, w) -> prefs.edit().putInt("updateSkip", remote).apply())
-                                .show();
-                    });
-                }
-            } catch (Exception e) {
-                android.util.Log.w("NetzMonitor", "Update-Check fehlgeschlagen", e);
-            }
-        }).start();
-    }
-
     @Override
     protected void onResume() {
         super.onResume();
+        Updater.resume(this);
         refreshNotifyBtn();
         handler.post(refresh);
         updateAdded();

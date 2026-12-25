@@ -54,7 +54,11 @@ Hinweis zum Autostart: Nach einem Neustart startet der Dienst über `BootReceive
 
 ## Datenschutz
 
-Alles bleibt auf dem Gerät. Keine Konten, kein Tracking, keine Analyse - eigene Netzverbindungen gibt es nur für die Messungen (`speed.cloudflare.com`, Ping an `1.1.1.1`) und die Versionsprüfung beim Start (`raw.githubusercontent.com`). Die App hat nichts mit o2 oder Telefónica zu tun; 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anrufen oder anschreiben kann.
+Alles bleibt auf dem Gerät. Keine Konten, kein Tracking, keine Analyse - eigene Netzverbindungen gibt es nur für die Messungen (`speed.cloudflare.com`, Ping an `1.1.1.1`) und die Update-Prüfung (`api.github.com`, höchstens alle 6 Stunden). Die App hat nichts mit o2 oder Telefónica zu tun; 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anrufen oder anschreiben kann.
+
+## Updates
+
+Die App prüft höchstens alle 6 Stunden (und auf Knopfdruck in den Einstellungen unter „Nach Updates suchen“) das neueste GitHub-Release. Gibt es eine neue Version, lädt sie das APK in den Cache und öffnet direkt den Android-Installer – ein Tipp auf „Aktualisieren“ genügt. Einmalig muss Android dafür „Aus dieser Quelle zulassen“ erlauben; danach läuft es automatisch weiter.
 
 ## Selbst bauen
 
@@ -66,7 +70,7 @@ Du brauchst JDK 17, die Android-Build-Tools (`aapt2`, `d8`, `apksigner`) und ein
 4. Dexen: `d8 --min-api 26 --lib android.jar --output dex $(find classes -name '*.class')`
 5. `classes.dex` in `base.apk` packen und mit `apksigner` signieren
 
-`app.properties` enthält `versionCode`, `versionName` und `minSdk` – sie gehören in Schritt 2 als Flags.
+`app.properties` enthält `versionCode`, `versionName` und `minSdk` – sie gehören in Schritt 2 als Flags. Für ein neues Update: Version in `app.properties` anheben, committen, dann `./release.sh` – testet, baut, pusht und veröffentlicht das Release mit `netzmonitor.apk`.
 
 Selbsttest der Logik: `./test.sh` kompiliert `SmsRules` samt `test/SmsFrom80112Test.java` und führt die Fälle aus (Absender-Erkennung, fremde SMS mit „80112" im Text werden nicht gelöscht).
 
