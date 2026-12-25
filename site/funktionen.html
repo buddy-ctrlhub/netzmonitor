@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Funktionen – NetzMonitor</title>
+<meta name="description" content="Was NetzMonitor kann: Live-Messung, Auto-Nachbuchen ab 789 MB oder unter 0,25 Mbps, GB-Zähler, 80112-Mitteilungen, Widget und einstellbares Messtempo.">
+<link rel="canonical" href="https://netzmonitor.surge.sh/funktionen.html">
+<meta name="theme-color" content="#0019A5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 108 108" width="34" height="34">
+          <rect width="108" height="108" rx="24" fill="#0019A5"/>
+          <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="54" cy="63" r="4" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="brand-name">Netz<span>Monitor</span></span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="funktionen.html" aria-current="page">Funktionen</a>
+      <a href="update.html">Update</a>
+      <a href="installieren.html">Installieren</a>
+      <a href="rechte.html">Rechte</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+    <a class="btn btn-primary btn-sm header-cta" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      APK laden
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Brotkrumennavigation">
+        <a href="index.html">Start</a> <span aria-hidden="true">/</span> <span aria-current="page">Funktionen</span>
+      </nav>
+      <h1>Funktionen</h1>
+      <p class="lede">Was die App misst, wann sie „Weiter“ schickt und wo du die Werte siehst.</p>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="wrap layout">
+      <article class="prose">
+        <h2 id="messung">Live-Messung</h2>
+        <p>Ein Test lädt etwa 200 KB von <code>speed.cloudflare.com</code> und misst zusätzlich den Ping an <code>1.1.1.1</code>. Angezeigt wird der Median der letzten drei Messungen – so springt die Zahl nicht bei jedem Ausreißer.</p>
+        <p>Standardmäßig misst die App alle 15 Minuten bei Benutzung und alle 60 Minuten im Standby. In den Einstellungen kannst du auch 5 oder 30 Minuten wählen oder die Messung ganz ausschalten.</p>
+
+        <h2 id="automatik">Auto-Nachbuchen</h2>
+        <p>Die Automatik schickt „Weiter“ an die Service-Nummer 80112, sobald einer von zwei Fällen eintritt:</p>
+        <ul>
+          <li>Im laufenden 1-GB-Block sind <strong>789 MB</strong> verbraucht.</li>
+          <li>Das Netz ist zweimal hintereinander sehr langsam – <strong>unter 0,25 Mbps</strong>.</li>
+        </ul>
+        <p>Bleibt eine o2-Bestätigung aus, geht einmalig eine Wiederholung raus. Nach einer Bestätigung startet der nächste Block sofort.</p>
+
+        <h2 id="block">Block-Verbrauch und GB-Zähler</h2>
+        <p>Die App zeigt, wie viel im aktuellen 1-GB-Block verbraucht ist (0 bis 1.024 MB) und zählt die „Zusatzvolumen aktiviert“-Bestätigungen von 80112 seit Mitternacht. So siehst du auf einen Blick, wie viele GB heute schon dazugekommen sind.</p>
+
+        <h2 id="mitteilungen">80112-Mitteilungen</h2>
+        <p>Bekannte Bestätigungen von 80112 nimmt die App still aus der Statusleiste, damit keine Popups stören. Unbekannte Nachrichten von 80112 meldet sie ausdrücklich als Warnung – nichts Wichtiges geht verloren. Inhalte anderer Apps werden nicht gespeichert oder weitergegeben.</p>
+
+        <h2 id="widget">Widget, Kachel und Verlauf</h2>
+        <p>Geschwindigkeit und Block-Verbrauch stehen auf dem Startbildschirm und in den Schnelleinstellungen. In der App zeigt eine Verlaufs-Kurve, wie sich die Werte entwickelt haben.</p>
+
+        <h2 id="hintergrund">Hintergrunddienst</h2>
+        <p>Ein Vordergrunddienst mit kleiner Benachrichtigung überwacht das Netz, während du das Handy benutzt. Nach einem Neustart startet er über den Boot-Empfänger, sofern Android den Hintergrundstart zulässt; sonst beginnt die Überwachung beim nächsten Öffnen der App.</p>
+        <p><a href="rechte.html">Welche Berechtigungen die App dafür nutzt</a></p>
+      </article>
+
+      <aside class="aside">
+        <div class="download-box">
+          <h2>APK herunterladen</h2>
+          <p class="meta">Android 8+ · <span data-release>Version wird geladen …</span></p>
+          <a class="btn btn-primary" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            APK herunterladen
+          </a>
+          <p class="alt"><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a> · <a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode</a></p>
+        </div>
+        <nav class="toc" aria-label="Auf dieser Seite">
+          <h2>Auf dieser Seite</h2>
+          <ul>
+            <li><a href="#messung">Live-Messung</a></li>
+            <li><a href="#automatik">Auto-Nachbuchen</a></li>
+            <li><a href="#block">Block und GB-Zähler</a></li>
+            <li><a href="#mitteilungen">80112-Mitteilungen</a></li>
+            <li><a href="#widget">Widget und Verlauf</a></li>
+            <li><a href="#hintergrund">Hintergrunddienst</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 108 108" width="32" height="32">
+              <rect width="108" height="108" rx="24" fill="#0019A5"/>
+              <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+              <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="54" cy="63" r="4" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-name">Netz<span>Monitor</span></span>
+        </a>
+        <p>Inoffizielle App für o2-Tarife mit „Unbegrenzt on demand“. Sie steht in keiner Verbindung zu o2 oder Telefónica; 80112 ist die offizielle Service-Nummer des Anbieters.</p>
+      </div>
+      <nav class="footer-col" aria-label="Seiten">
+        <h2>Seiten</h2>
+        <ul>
+          <li><a href="index.html">Start</a></li>
+          <li><a href="funktionen.html">Funktionen</a></li>
+          <li><a href="update.html">Update</a></li>
+          <li><a href="installieren.html">Installieren</a></li>
+          <li><a href="rechte.html">Berechtigungen</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Projekt</h2>
+        <ul>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode auf GitHub</a></li>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a></li>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/issues">Problem melden</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2 · Made with passion by Buddy</p>
+  </div>
+</footer>
+</body>
+</html>
