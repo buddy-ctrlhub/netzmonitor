@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -190,7 +191,6 @@ public class MainActivity extends Activity {
         lbl.setText(R.string.settings_speed_interval);
         lbl.setTextSize(15);
         lbl.setTextColor(INK);
-        lbl.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         speedBox.addView(lbl);
 
         String[] names = {getString(R.string.speed_default), getString(R.string.speed_off),
@@ -208,11 +208,11 @@ public class MainActivity extends Activity {
                 t.setTextSize(15);
                 t.setTextColor(INK);
                 t.setGravity(Gravity.CENTER_VERTICAL);
-                t.setPadding(dp(12), 0, dp(12), 0);
-                t.setMinHeight(dp(44));
+                t.setPadding(dp(12), 0, dp(40), 0);
+                t.setMinHeight(dp(48));
                 t.setSingleLine(true);
                 t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                t.setBackground(rounded(SURFACE, 12, true));
+                t.setBackground(null);
                 return t;
             }
 
@@ -252,10 +252,27 @@ public class MainActivity extends Activity {
         });
         sp.setPopupBackgroundDrawable(rounded(CARD, 14, true));
         sp.setDropDownVerticalOffset(dp(4));
+        // Eigener Rahmen um Spinner samt Pfeil: sonst liegt der Standardpfeil
+        // außerhalb des abgerundeten Feldes.
+        sp.setBackground(null);
+        FrameLayout field = new FrameLayout(this);
+        field.setBackground(rounded(SURFACE, 12, true));
+        field.addView(sp, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TextView arrow = new TextView(this);
+        arrow.setText("▾");
+        arrow.setTextSize(16);
+        arrow.setTextColor(MUTED);
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams arrowParams = new FrameLayout.LayoutParams(
+                dp(40), ViewGroup.LayoutParams.MATCH_PARENT);
+        arrowParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        field.addView(arrow, arrowParams);
         LinearLayout.LayoutParams spParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
         spParams.topMargin = dp(8);
-        speedBox.addView(sp, spParams);
+        speedBox.addView(field, spParams);
         TextView speedNote = new TextView(this);
         speedNote.setText(R.string.speed_interval_note);
         speedNote.setTextSize(12);
