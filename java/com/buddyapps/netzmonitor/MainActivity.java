@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
     private TextView blockMeta;
     private TextView sendLog;
     private TextView serviceState;
+    private TextView serviceStatus;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable refresh = new Runnable() {
@@ -113,10 +114,15 @@ public class MainActivity extends Activity {
 
             long started = MonitorService.startedAt;
             if (serviceState != null) {
-                set(serviceState, started > 0
+                boolean running = started > 0;
+                set(serviceState, running
                         ? getString(R.string.service_running, tf.format(new java.util.Date(started)))
                         : getString(R.string.service_off));
-                serviceState.setTextColor(started > 0 ? GREEN : MUTED);
+                serviceState.setTextColor(MUTED);
+                if (serviceStatus != null) {
+                    serviceStatus.setText(running ? getString(R.string.state_on) : getString(R.string.state_off));
+                    serviceStatus.setTextColor(running ? GREEN : MUTED);
+                }
             }
             handler.postDelayed(this, 1000);
         }
@@ -173,7 +179,8 @@ public class MainActivity extends Activity {
         // Allgemein
         addSection(box, getString(R.string.settings_general));
         LinearLayout general = group();
-        addSwitch(general, "auto", getString(R.string.auto_check), false);
+        addSwitch(general, "auto", getString(R.string.auto_check),
+                getString(R.string.auto_check_sub), false);
         divider(general);
 
         LinearLayout speedBox = new LinearLayout(this);
@@ -258,28 +265,55 @@ public class MainActivity extends Activity {
         general.addView(speedBox);
         box.addView(general, matchWrap(dp(2)));
 
+        // Datenhinweis direkt unter der Gruppe statt als eigene Sektion.
+        TextView dataNote = new TextView(this);
+        dataNote.setText(R.string.settings_note);
+        dataNote.setTextSize(12);
+        dataNote.setTextColor(MUTED);
+        dataNote.setLineSpacing(0, 1.3f);
+        dataNote.setPadding(dp(4), dp(8), dp(4), 0);
+        box.addView(dataNote);
+
         // Hintergrund
         addSection(box, getString(R.string.section_background));
         LinearLayout background = group();
-        TextView hint = new TextView(this);
-        hint.setText(R.string.auto_hint);
-        hint.setTextSize(13);
-        hint.setTextColor(MUTED);
-        hint.setLineSpacing(0, 1.3f);
-        hint.setPadding(0, dp(10), 0, dp(10));
-        background.addView(hint);
-        divider(background);
+
+        // Dienststatus als ruhige Zeile mit Zustand rechts.
+        LinearLayout serviceRow = new LinearLayout(this);
+        serviceRow.setOrientation(LinearLayout.HORIZONTAL);
+        serviceRow.setGravity(Gravity.CENTER_VERTICAL);
+        serviceRow.setMinimumHeight(dp(56));
+        serviceRow.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout serviceText = new LinearLayout(this);
+        serviceText.setOrientation(LinearLayout.VERTICAL);
+        TextView serviceTitle = new TextView(this);
+        serviceTitle.setText(R.string.service_row);
+        serviceTitle.setTextSize(15);
+        serviceTitle.setTextColor(INK);
+        serviceText.addView(serviceTitle);
         serviceState = new TextView(this);
         serviceState.setTextSize(12);
         serviceState.setTextColor(MUTED);
-        serviceState.setPadding(0, dp(10), 0, dp(10));
+        serviceState.setPadding(0, dp(2), 0, 0);
         java.text.DateFormat tf = android.text.format.DateFormat.getTimeFormat(this);
         long started = MonitorService.startedAt;
         serviceState.setText(started > 0
                 ? getString(R.string.service_running, tf.format(new java.util.Date(started)))
                 : getString(R.string.service_off));
-        serviceState.setTextColor(started > 0 ? GREEN : MUTED);
-        background.addView(serviceState);
+        serviceText.addView(serviceState);
+        serviceRow.addView(serviceText, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        serviceStatus = new TextView(this);
+        serviceStatus.setText(started > 0 ? getString(R.string.state_on) : getString(R.string.state_off));
+        serviceStatus.setTextColor(started > 0 ? GREEN : MUTED);
+        serviceStatus.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        serviceStatus.setGravity(Gravity.CENTER);
+        serviceStatus.setTextSize(13);
+        LinearLayout.LayoutParams serviceTrailParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        serviceTrailParams.setMarginStart(dp(8));
+        serviceRow.addView(serviceStatus, serviceTrailParams);
+        background.addView(serviceRow);
         divider(background);
 
         notifyStatus = addAction(background, getString(R.string.notify_row),
@@ -309,18 +343,6 @@ public class MainActivity extends Activity {
                 });
         box.addView(background, matchWrap(dp(2)));
 
-        // Hinweis
-        addSection(box, getString(R.string.section_note));
-        LinearLayout note = group();
-        TextView info = new TextView(this);
-        info.setText(R.string.settings_note);
-        info.setTextSize(13);
-        info.setTextColor(MUTED);
-        info.setLineSpacing(0, 1.3f);
-        info.setPadding(0, dp(10), 0, dp(10));
-        note.addView(info);
-        box.addView(note, matchWrap(dp(2)));
-
         ScrollView sc = new ScrollView(this);
         sc.setFillViewport(false);
         sc.setClipToPadding(false);
@@ -329,6 +351,13 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         scParams.topMargin = dp(2);
         sheet.addView(sc, scParams);
+
+        View footLine = new View(this);
+        footLine.setBackgroundColor(LINE);
+        LinearLayout.LayoutParams footLineParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+        footLineParams.topMargin = dp(12);
+        sheet.addView(footLine, footLineParams);
 
         Button done = new Button(this);
         done.setText(R.string.settings_done);
@@ -344,7 +373,7 @@ public class MainActivity extends Activity {
                 rounded(ACCENT, 16, false), null));
         pressFeedback(done);
         done.setOnClickListener(v -> d.dismiss());
-        sheet.addView(done, matchWrap(dp(12)));
+        sheet.addView(done, matchWrap(dp(10)));
 
         d.setContentView(sheet, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -362,11 +391,12 @@ public class MainActivity extends Activity {
                         View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int desired = dp(10) + dp(4) + dp(8) + dp(48) + dp(2)
-                + box.getMeasuredHeight() + dp(12) + dp(52) + dp(18) + dp(8);
+                + box.getMeasuredHeight() + dp(12) + dp(1) + dp(10) + dp(52) + dp(18) + dp(8);
         int h = Math.min(desired, (int) (screenH * 0.9f));
         if (w != null) w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, h);
         d.setOnDismissListener(x -> {
             serviceState = null;
+            serviceStatus = null;
             notifyStatus = null;
         });
         d.show();
@@ -401,23 +431,34 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
     }
 
-    // Schalter-Zeile in einer ruhigen Gruppe.
-    private void addSwitch(LinearLayout group, String key, String label, boolean def) {
+    // Schalter-Zeile in einer ruhigen Gruppe, optional mit kurzer Erklaerung.
+    private void addSwitch(LinearLayout group, String key, String label, String subtitle, boolean def) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(56));
         row.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextSize(15);
         t.setTextColor(INK);
-        row.addView(t, new LinearLayout.LayoutParams(0,
+        text.addView(t);
+        if (subtitle != null) {
+            TextView sub = new TextView(this);
+            sub.setText(subtitle);
+            sub.setTextSize(12);
+            sub.setTextColor(MUTED);
+            sub.setPadding(0, dp(2), 0, 0);
+            text.addView(sub);
+        }
+        row.addView(text, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         android.widget.Switch sw = new android.widget.Switch(this);
         boolean on = prefs.getBoolean(key, def);
         sw.setChecked(on);
-        sw.setContentDescription(label);
+        sw.setContentDescription(label + (subtitle == null ? "" : ", " + subtitle));
         tintSwitch(sw, on);
         sw.setOnCheckedChangeListener((b, c) -> {
             prefs.edit().putBoolean(key, c).apply();
