@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Datenschutz – NetzMonitor</title>
+<meta name="description" content="Datenschutz bei NetzMonitor: keine Konten, kein Tracking – welche Verbindungen die App aufbaut und was auf dem Gerät bleibt.">
+<meta name="theme-color" content="#0019A5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 108 108" width="34" height="34">
+          <rect width="108" height="108" rx="24" fill="#0019A5"/>
+          <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="54" cy="63" r="4" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="brand-name">Netz<span>Monitor</span></span>
+    </a>
+    <a class="btn btn-ghost btn-sm header-cta" href="index.html">← Zur Startseite</a>
+  </div>
+</header>
+
+<main id="main" class="privacy-main">
+  <div class="wrap">
+    <article class="privacy-card">
+      <span class="kicker">Datenschutz</span>
+      <h1>Datenschutz</h1>
+      <p class="privacy-intro">Kurzfassung: Alles bleibt auf deinem Gerät. Keine Konten, kein Tracking, keine Analyse – eigene Netzverbindungen gibt es nur für die Messungen und die Update-Prüfung.</p>
+
+      <h2>Diese Website</h2>
+      <ul>
+        <li>Keine Cookies, kein Analytics, keine Werbung, keine Formulare.</li>
+        <li>Der Hoster (Surge) liefert die Seite aus und verarbeitet dabei technisch bedingt deine IP-Adresse in Server-Logs.</li>
+        <li>Für die Versionsanzeige fragt die Seite einmal <a href="https://api.github.com/repos/buddy-ctrlhub/netzmonitor/releases/latest">api.github.com</a> ab – dabei wird deine IP-Adresse an GitHub übertragen. Die Antwort wird nur lokal im Browser zwischengespeichert.</li>
+      </ul>
+
+      <h2>Die App</h2>
+      <ul>
+        <li>Kein Konto, keine Cloud, kein Server des Entwicklers: Messwerte, Verlauf und Einstellungen bleiben auf dem Gerät.</li>
+        <li><b>Speedtest:</b> Für die Messung lädt die App etwa 200 KB von <code>speed.cloudflare.com</code> und misst den Ping an <code>1.1.1.1</code> – höchstens alle 15 Minuten bei Benutzung, alle 60 Minuten im Standby. Dabei wird deine IP-Adresse an Cloudflare übertragen.</li>
+        <li><b>Update-Prüfung:</b> Höchstens alle 6 Stunden (und auf Knopfdruck unter „Nach Updates suchen“) fragt die App <code>api.github.com</code> nach dem neuesten Release. Das APK wird nur von GitHub geladen und vor der Übergabe an den Android-Installer geprüft.</li>
+        <li><b>SMS:</b> „Weiter“ geht ausschließlich an die Service-Nummer 80112. Über den SMS-Zugriff liest die App nur die Bestätigungen von 80112, um den GB-Zähler zu führen.</li>
+        <li><b>Benachrichtigungszugriff:</b> Bekannte 80112-Bestätigungen werden still aus der Statusleiste genommen; unbekannte Nachrichten von 80112 meldet die App als Warnung. Inhalte anderer Apps werden nicht gespeichert oder weitergegeben.</li>
+        <li>Die App steht in keiner Verbindung zu o2 oder Telefónica. 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anschreiben kann.</li>
+      </ul>
+
+      <h2>Kontakt</h2>
+      <p>Fragen oder Wünsche zur Datenverarbeitung: über das <a href="https://github.com/buddy-ctrlhub/netzmonitor">GitHub-Repository</a> des Projekts.</p>
+
+      <p class="privacy-footer">NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2</p>
+    </article>
+  </div>
+</main>
+</body>
+</html>
