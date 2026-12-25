@@ -57,27 +57,29 @@
   @media (max-width:760px){ .hero{grid-template-columns:1fr;} }
   @media (prefers-reduced-motion:reduce){ .btn{transition:none;} }
 
-.topnav { display:flex; gap:18px; padding:14px 0; flex-wrap:wrap; }
-.topnav a { color:var(--blue); text-decoration:none; font-weight:700; }
-.topnav a:hover { text-decoration:underline; }
+.topnav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+.topnav a { color:var(--muted); text-decoration:none; font-weight:700; font-size:14px; padding:6px 0; border-bottom:2px solid transparent; }
+.topnav a:hover { color:var(--blue); }
+.topnav a[aria-current="page"] { color:var(--blue); border-bottom-color:var(--blue); }
+@media (max-width:760px){ header{flex-wrap:wrap; gap:12px;} .topnav{order:3; width:100%;} }
 </style>
 </head>
 <body>
-<header>
-    <div class="brand">Netz<span>Monitor</span></div>
-    <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">Download</a>
-  </header>
-
 <div class="wrap">
-
-  <nav class="topnav" aria-label="Seiten">
-    <a href="index.html">Start</a>
+  <header>
+    <a class="brand" href="index.html" style="color:inherit;text-decoration:none;">Netz<span>Monitor</span></a>
+    
+    <nav class="topnav" aria-label="Seiten">
+    <a href="index.html" aria-current="page">Start</a>
     <a href="funktionen.html">Funktionen</a>
     <a href="update.html">Update</a>
     <a href="installieren.html">Installieren</a>
     <a href="rechte.html">Rechte</a>
     <a href="datenschutz.html">Datenschutz</a>
   </nav>
+    <a class="btn" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">Download</a>
+  </header>
+
 
 <main>
 <div class="hero">
