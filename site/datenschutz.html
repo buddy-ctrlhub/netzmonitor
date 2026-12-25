@@ -6,11 +6,9 @@
 <meta name="color-scheme" content="light">
 <title>Datenschutz – NetzMonitor</title>
 <meta name="description" content="Datenschutz bei NetzMonitor: keine Konten, kein Tracking – welche Verbindungen die App aufbaut und was auf dem Gerät bleibt.">
-<link rel="canonical" href="https://netzmonitor.surge.sh/datenschutz.html">
 <meta name="theme-color" content="#0019A5">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -28,118 +26,40 @@
       </span>
       <span class="brand-name">Netz<span>Monitor</span></span>
     </a>
-    <nav class="nav" aria-label="Hauptnavigation">
-      <a href="funktionen.html">Funktionen</a>
-      <a href="update.html">Update</a>
-      <a href="installieren.html">Installieren</a>
-      <a href="rechte.html">Rechte</a>
-      <a href="datenschutz.html" aria-current="page">Datenschutz</a>
-    </nav>
-    <a class="btn btn-primary btn-sm header-cta" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      APK laden
-    </a>
+    <a class="btn btn-ghost btn-sm header-cta" href="index.html">← Zur Startseite</a>
   </div>
 </header>
 
-<main id="main">
-  <div class="page-head">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Brotkrumennavigation">
-        <a href="index.html">Start</a> <span aria-hidden="true">/</span> <span aria-current="page">Datenschutz</span>
-      </nav>
+<main id="main" class="privacy-main">
+  <div class="wrap">
+    <article class="privacy-card">
+      <span class="kicker">Datenschutz</span>
       <h1>Datenschutz</h1>
-      <p class="lede">Kurz: Alles bleibt auf deinem Gerät. Kein Konto, kein Tracking.</p>
-    </div>
-  </div>
+      <p class="privacy-intro">Kurzfassung: Alles bleibt auf deinem Gerät. Keine Konten, kein Tracking, keine Analyse – eigene Netzverbindungen gibt es nur für die Messungen und die Update-Prüfung.</p>
 
-  <div class="page-body">
-    <div class="wrap layout">
-      <article class="prose">
-        <h2 id="website">Diese Website</h2>
-        <ul>
-          <li>Keine Cookies, kein Analytics, keine Werbung.</li>
-          <li>Surge liefert die Seite aus; dabei fallen technisch bedingt Server-Logs mit deiner IP-Adresse an.</li>
-          <li>Die Versionsanzeige fragt <a href="https://api.github.com/repos/buddy-ctrlhub/netzmonitor/releases/latest">api.github.com</a> ab (IP an GitHub); die Antwort bleibt nur lokal im Browser.</li>
-        </ul>
+      <h2>Diese Website</h2>
+      <ul>
+        <li>Keine Cookies, kein Analytics, keine Werbung, keine Formulare.</li>
+        <li>Der Hoster (Surge) liefert die Seite aus und verarbeitet dabei technisch bedingt deine IP-Adresse in Server-Logs.</li>
+        <li>Für die Versionsanzeige fragt die Seite einmal <a href="https://api.github.com/repos/buddy-ctrlhub/netzmonitor/releases/latest">api.github.com</a> ab – dabei wird deine IP-Adresse an GitHub übertragen. Die Antwort wird nur lokal im Browser zwischengespeichert.</li>
+      </ul>
 
-        <h2 id="app">Die App</h2>
-        <ul>
-          <li><strong>Alles bleibt auf dem Gerät</strong> – kein Konto, keine Cloud, kein Server des Entwicklers.</li>
-          <li><strong>Speedtest:</strong> 200 KB von <code>speed.cloudflare.com</code> und Ping an <code>1.1.1.1</code>; dabei geht deine IP an Cloudflare. Takt: 15 Min. aktiv, 60 Min. Standby.</li>
-          <li><strong>Updates:</strong> höchstens alle 6 Stunden fragt die App <code>api.github.com</code>; das APK kommt nur von GitHub.</li>
-          <li><strong>SMS:</strong> „Weiter“ geht nur an 80112; gelesen werden nur 80112-Bestätigungen für den GB-Zähler.</li>
-          <li><strong>Benachrichtigungszugriff:</strong> nur für 80112-Bestätigungen; andere Apps werden nicht gespeichert oder weitergegeben.</li>
-          <li><strong>Inoffiziell:</strong> keine Verbindung zu o2 oder Telefónica. 80112 ist die offizielle Service-Nummer des Anbieters.</li>
-        </ul>
-        <p>Welche Berechtigung wofür: <a href="rechte.html">Berechtigungen</a>.</p>
+      <h2>Die App</h2>
+      <ul>
+        <li>Kein Konto, keine Cloud, kein Server des Entwicklers: Messwerte, Verlauf und Einstellungen bleiben auf dem Gerät.</li>
+        <li><b>Speedtest:</b> Für die Messung lädt die App etwa 200 KB von <code>speed.cloudflare.com</code> und misst den Ping an <code>1.1.1.1</code> – höchstens alle 15 Minuten bei Benutzung, alle 60 Minuten im Standby. Dabei wird deine IP-Adresse an Cloudflare übertragen.</li>
+        <li><b>Update-Prüfung:</b> Höchstens alle 6 Stunden (und auf Knopfdruck unter „Nach Updates suchen“) fragt die App <code>api.github.com</code> nach dem neuesten Release. Das APK wird nur von GitHub geladen und vor der Übergabe an den Android-Installer geprüft.</li>
+        <li><b>SMS:</b> „Weiter“ geht ausschließlich an die Service-Nummer 80112. Über den SMS-Zugriff liest die App nur die Bestätigungen von 80112, um den GB-Zähler zu führen.</li>
+        <li><b>Benachrichtigungszugriff:</b> Bekannte 80112-Bestätigungen werden still aus der Statusleiste genommen; unbekannte Nachrichten von 80112 meldet die App als Warnung. Inhalte anderer Apps werden nicht gespeichert oder weitergegeben.</li>
+        <li>Die App steht in keiner Verbindung zu o2 oder Telefónica. 80112 ist bloß die offizielle Service-Nummer des Anbieters, die jeder selbst anschreiben kann.</li>
+      </ul>
 
-        <h2 id="kontakt">Kontakt</h2>
-        <p>Fragen zur Datenverarbeitung: über das <a href="https://github.com/buddy-ctrlhub/netzmonitor">GitHub-Repository</a>.</p>
-      </article>
+      <h2>Kontakt</h2>
+      <p>Fragen oder Wünsche zur Datenverarbeitung: über das <a href="https://github.com/buddy-ctrlhub/netzmonitor">GitHub-Repository</a> des Projekts.</p>
 
-      <aside class="aside">
-        <div class="download-box">
-          <h2>APK herunterladen</h2>
-          <p class="meta">Android 8+ · <span data-release>Version wird geladen …</span></p>
-          <a class="btn btn-primary" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            APK herunterladen
-          </a>
-          <p class="alt"><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a> · <a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode</a></p>
-        </div>
-        <nav class="toc" aria-label="Auf dieser Seite">
-          <h2>Auf dieser Seite</h2>
-          <ul>
-            <li><a href="#website">Diese Website</a></li>
-            <li><a href="#app">Die App</a></li>
-            <li><a href="#kontakt">Kontakt</a></li>
-          </ul>
-        </nav>
-      </aside>
-    </div>
+      <p class="privacy-footer">NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2</p>
+    </article>
   </div>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 108 108" width="32" height="32">
-              <rect width="108" height="108" rx="24" fill="#0019A5"/>
-              <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-              <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="54" cy="63" r="4" fill="#fff"/>
-            </svg>
-          </span>
-          <span class="brand-name">Netz<span>Monitor</span></span>
-        </a>
-        <p>Inoffizielle App für o2-Tarife mit „Unbegrenzt on demand“. Sie steht in keiner Verbindung zu o2 oder Telefónica; 80112 ist die offizielle Service-Nummer des Anbieters.</p>
-      </div>
-      <nav class="footer-col" aria-label="Seiten">
-        <h2>Seiten</h2>
-        <ul>
-          <li><a href="index.html">Start</a></li>
-          <li><a href="funktionen.html">Funktionen</a></li>
-          <li><a href="update.html">Update</a></li>
-          <li><a href="installieren.html">Installieren</a></li>
-          <li><a href="rechte.html">Berechtigungen</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
-        </ul>
-      </nav>
-      <div class="footer-col">
-        <h2>Projekt</h2>
-        <ul>
-          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode auf GitHub</a></li>
-          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a></li>
-          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/issues">Problem melden</a></li>
-        </ul>
-      </div>
-    </div>
-    <p class="footer-legal">NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2 · Made with passion by Buddy</p>
-  </div>
-</footer>
 </body>
 </html>
