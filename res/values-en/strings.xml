@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">Send “Weiter” to 80112</string>
     <string name="err_sms_permission">SMS permission missing</string>
     <string name="auto_check">Top up automatically (at 789 MB or slow network)</string>
-    <string name="auto_hint">Checks continuously (about every 10 seconds). Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops below 1.5 Mbps. One resend if o2 does not confirm.</string>
+    <string name="auto_hint">Checks continuously (once per second while data is flowing). Once 789 MB of the block are used, “Weiter” goes to 80112 – or when the network drops to throttled levels (below 0.25 Mbps). One resend if o2 does not confirm.</string>
     <string name="update_title">Update available</string>
     <string name="update_msg">NetzMonitor %1$d is out – you have %2$d.</string>
     <string name="update_open">To download page</string>

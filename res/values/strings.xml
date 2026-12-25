@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">„Weiter“ an 80112 senden</string>
     <string name="err_sms_permission">SMS-Berechtigung fehlt</string>
     <string name="auto_check">Automatisch nachbuchen (bei 789 MB oder langsamem Netz)</string>
-    <string name="auto_hint">Prüft laufend (ca. alle 10 Sekunden). Sobald 789 MB im Block verbraucht sind, geht „Weiter“ an 80112 – oder wenn das Netz unter 1,5 Mbps fällt. Ohne o2-Bestätigung einmal erneut.</string>
+    <string name="auto_hint">Prüft laufend (bei Datenverkehr im Sekundentakt). Sobald 789 MB im Block verbraucht sind, geht „Weiter“ an 80112 – oder wenn das Netz auf Drossel-Niveau fällt (unter 0,25 Mbps). Ohne o2-Bestätigung einmal erneut.</string>
     <string name="update_title">Update verfügbar</string>
     <string name="update_msg">NetzMonitor %1$d ist da – du hast %2$d.</string>
     <string name="update_open">Zur Download-Seite</string>

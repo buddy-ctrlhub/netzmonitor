@@ -43,6 +43,16 @@ public class SendBudgetTest {
         eq("ungesetzter Block-Start bleibt 0", true,
                 SendBudget.effectiveBlockStart(0L, 100L) == 0L);
 
+        // Prüfintervall: bei Datenfluss schneller, sonst sparsam
+        eq("Datenfluss: 1 s", true, SendBudget.pollDelayMs(false, true, false, true) == 1000L);
+        eq("Bildschirm an: 2 s", true, SendBudget.pollDelayMs(true, false, false, false) == 2000L);
+        eq("Standby mit Mobilfunk-Automatik: 5 s", true,
+                SendBudget.pollDelayMs(false, false, false, true) == 5000L);
+        eq("Standby ohne Automatik: 20 s", true,
+                SendBudget.pollDelayMs(false, false, false, false) == 20000L);
+        eq("nach Send auf Bestätigung warten: 5 s", true,
+                SendBudget.pollDelayMs(true, false, true, false) == 5000L);
+
         System.out.println(failed == 0 ? "ALLE TESTS OK" : failed + " TEST(S) FEHLGESCHLAGEN");
         if (failed > 0) System.exit(1);
     }

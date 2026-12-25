@@ -40,7 +40,9 @@ public class MonitorService extends Service {
 
     static final String SMS_NUMBER = "80112";
     static final String SMS_TEXT = "Weiter";
-    static final double SLOW_MBPS = 1.5;
+    // o2 drosselt auf 32 kbit/s (0,032 Mbps). 1,5 Mbps war zu hoch: ein normal
+    // langsames 4G-Netz löste so schon „Weiter“ aus, obwohl der Block halb leer war.
+    static final double SLOW_MBPS = 0.25;
     /** Ab so viel Verbrauch im Block wird nachgebucht (789 MB von 1 GB). */
     static final long BLOCK_BYTES = 789L * 1024 * 1024;
     private static final long RESEND_AFTER_MS = 3 * 60 * 1000L;
@@ -126,12 +128,22 @@ public class MonitorService extends Service {
         double lastSpeed = -1;
         String lastNotifText = "";
         long lastNotifAt = 0;
+        long lastBytes = -1;
+        long activeUntil = 0;
         while (running) {
             boolean fresh = false;
             try {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
                 boolean interactive = pm != null && pm.isInteractive();
                 long now = System.currentTimeMillis();
+                // Läuft gerade Datenverkehr? Dann öfter nachsehen, damit ein
+                // schneller Download nicht zwischen zwei Prüfungen über 1 GB
+                // schiesst und gedrosselt wird.
+                long bytesNow = mobileBytes();
+                if (bytesNow != lastBytes) {
+                    lastBytes = bytesNow;
+                    activeUntil = now + 15000L;
+                }
                 // Der Speed-Test ist nur das Sicherheitsnetz und kostet Daten.
                 // Standard: 15 Min bei Benutzung, 60 Min im Standby (~20 MB/Tag).
                 long speedEvery = prefs.getLong("speedEvery", -1);
@@ -201,19 +213,14 @@ public class MonitorService extends Service {
                 }
             }
             try {
+                long now = System.currentTimeMillis();
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
                 boolean interactive = pm != null && pm.isInteractive();
-                // Nach dem Senden schnell nachsehen, ob o2 bestätigt hat.
-                long pending = prefs.getLong("pendingSend", 0);
-                long wait;
-                if (pending > 0 && System.currentTimeMillis() - pending < 5 * 60 * 1000L) {
-                    wait = 5000;
-                } else {
-                    // Volumen allein aus TrafficStats ist billig; nur der Speedtest
-                    // kostet Daten. 10 s bzw. 20 s schliessen die Luecke
-                    // zwischen 789 MB und der Drosselung bei 1 GB zuverlaessig.
-                    wait = interactive ? 10000 : 20000;
-                }
+                boolean pendingRecent = prefs.getLong("pendingSend", 0) > 0
+                        && now - prefs.getLong("pendingSend", 0) < 5 * 60 * 1000L;
+                boolean mobileAuto = prefs.getBoolean("auto", false) && isMobile();
+                long wait = SendBudget.pollDelayMs(interactive, now < activeUntil,
+                        pendingRecent, mobileAuto);
                 Thread.sleep(wait);
             } catch (InterruptedException e) {
                 return;

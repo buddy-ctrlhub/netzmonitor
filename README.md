@@ -13,7 +13,7 @@ Eine kleine Android-App, die dein Mobilfunknetz beobachtet: wie schnell es gerad
 
 ## Warum es das gibt
 
-Bei o2-Tarifen mit „Unbegrenzt on demand" wird das Internet nach dem Highspeed-Volumen gedrosselt, bis man per SMS „Weiter" nachbucht. Jede Bestätigung bringt 1 GB. Wer das mehrmals am Tag braucht, tippt es ständig von Hand: SMS schreiben, warten, hoffen. Die App übernimmt das: Sie prüft alle 15 Sekunden, wie viel im laufenden 1-GB-Block verbraucht ist, und schickt „Weiter", sobald 789 MB weg sind.
+Bei o2-Tarifen mit „Unbegrenzt on demand" wird das Internet nach dem Highspeed-Volumen gedrosselt, bis man per SMS „Weiter" nachbucht. Jede Bestätigung bringt 1 GB. Wer das mehrmals am Tag braucht, tippt es ständig von Hand: SMS schreiben, warten, hoffen. Die App übernimmt das: Sie prüft laufend (bei Datenverkehr im Sekundentakt), wie viel im laufenden 1-GB-Block verbraucht ist, und schickt „Weiter", sobald 789 MB weg sind.
 
 Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und eine Messschleife brauchen kein Gradle und kein Framework; reines Java gegen das Android-SDK reicht und lässt sich in Minuten bauen.
 
@@ -24,7 +24,7 @@ Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und ei
 - **Datenverbrauch** seit dem letzten Neustart (aus Androids `TrafficStats`)
 - **GB-Zähler**: zählt die „Zusatzvolumen aktiviert"-Bestätigungen von 80112 seit Mitternacht
 - **Weiter-Knopf**: schickt „Weiter" an 80112, über die standardmäßige SMS-SIM
-- **Automatik**: schickt selbst, sobald 789 MB im laufenden Block verbraucht sind - oder wenn das Netz unter 1,5 Mbps fällt (erst nach zwei langsamen Messungen). Ohne o2-Bestätigung geht einmal eine Wiederholung raus; nach einer Bestätigung startet der nächste Block sofort.
+- **Automatik**: schickt selbst, sobald 789 MB im laufenden Block verbraucht sind - oder wenn das Netz auf Drossel-Niveau fällt (unter 0,25 Mbps, erst nach zwei langsamen Messungen). Ohne o2-Bestätigung geht einmal eine Wiederholung raus; nach einer Bestätigung startet der nächste Block sofort.
 - **80112-Popups**: räumt die SMS-Benachrichtigungen von 80112 automatisch weg; unbekannte Nachrichten von 80112 meldet die App als Warnung
 - **Hintergrunddienst**: überwacht weiter, auch wenn die App geschlossen ist, mit einer kleinen Benachrichtigung
 
@@ -33,10 +33,10 @@ Es ist bewusst eine App ohne Drittanbieter-Bibliotheken. Zwei Bildschirme und ei
 | Baustein | Aufgabe |
 | --- | --- |
 | `MainActivity` | zeigt die Messwerte des Dienstes, Knopf, Automatik-Schalter |
-| `MonitorService` | Vordergrunddienst mit der Messschleife: prüft alle 15 Sekunden den Blockverbrauch, misst regelmäßig die Geschwindigkeit und entscheidet über den Auto-Versand |
+| `MonitorService` | Vordergrunddienst mit der Messschleife: prüft den Blockverbrauch im Sekundentakt bei Datenverkehr (sonst sparsam), misst regelmäßig die Geschwindigkeit und entscheidet über den Auto-Versand |
 | `SmsNotifyListener` | nimmt die SMS-Popups von 80112 aus der Statusleiste und warnt bei unbekannten 80112-Nachrichten |
 
-Gemessen wird über einen 400-KB-Download von `speed.cloudflare.com` und einen 128-KB-POST für den Upload (nur jede vierte Runde, um Daten zu sparen). Angezeigt wird der Median der letzten drei Downloads, sonst springt die Zahl zu sehr.
+Gemessen wird über einen 200-KB-Download von `speed.cloudflare.com` (alle 15 Minuten bei Benutzung, alle 60 Minuten im Standby). Angezeigt wird der Median der letzten drei Downloads, sonst springt die Zahl zu sehr.
 
 Hinweis zum Autostart: Nach einem Neustart startet der Dienst über `BootReceiver` nur, wenn Android den Hintergrundstart erlaubt. Manche Hersteller blocken das – die App startet dann beim nächsten Öffnen selbst neu (siehe `onCreate`).
 

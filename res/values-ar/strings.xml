@@ -13,7 +13,7 @@
     <string name="btn_send_weiter">إرسال «Weiter» إلى 80112</string>
     <string name="err_sms_permission">إذن الرسائل النصية مفقود</string>
     <string name="auto_check">إعادة تعبئة تلقائية (عند 789 ميغابايت أو شبكة بطيئة)</string>
-    <string name="auto_hint">تفحص باستمرار (كل 10 ثوانٍ تقريبًا). عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة تحت 1.5 ميغابت/ث. وإعادة إرسال واحدة إن لم تؤكد o2.</string>
+    <string name="auto_hint">تفحص باستمرار (كل ثانية عند تدفق البيانات). عند استهلاك 789 ميغابايت من الكتلة ترسل «Weiter» إلى 80112 – أو عندما تنخفض السرعة إلى مستوى الخنق (أقل من 0.25 ميغابت/ث). وإعادة إرسال واحدة إن لم تؤكد o2.</string>
     <string name="update_title">يتوفر تحديث</string>
     <string name="update_msg">صدر NetzMonitor %1$d – لديك %2$d.</string>
     <string name="update_open">إلى صفحة التنزيل</string>

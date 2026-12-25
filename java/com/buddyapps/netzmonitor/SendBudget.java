@@ -28,6 +28,20 @@ public final class SendBudget {
     }
 
     /**
+     * Wie lange bis zur nächsten Volumen-Prüfung (TrafficStats ist billig).
+     * Bei Datenverkehr im Sekundentakt, damit ein schneller Download die
+     * 789-MB-Schwelle nicht überspringt; ohne Verkehr wird geschont.
+     */
+    public static long pollDelayMs(boolean interactive, boolean active,
+                                   boolean pendingRecent, boolean mobileAuto) {
+        if (pendingRecent) return 5000;
+        if (active) return 1000;
+        if (interactive) return 2000;
+        if (mobileAuto) return 5000;
+        return 20000;
+    }
+
+    /**
      * Darf jetzt gesendet werden? Nach einer o2-Bestätigung seit dem letzten
      * Send ist der neue Block voll und darf sofort nachgebucht werden; die
      * eine Wiederholung (resend) umgeht nur den Mindestabstand.
