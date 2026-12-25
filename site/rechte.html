@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Berechtigungen – NetzMonitor</title>
+<meta name="description" content="Welche Berechtigungen NetzMonitor nutzt und wofür: Internet, SMS an 80112, GB-Zähler, Benachrichtigungszugriff, Hintergrunddienst und Updates.">
+<link rel="canonical" href="https://netzmonitor.surge.sh/rechte.html">
+<meta name="theme-color" content="#0019A5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 108 108" width="34" height="34">
+          <rect width="108" height="108" rx="24" fill="#0019A5"/>
+          <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="54" cy="63" r="4" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="brand-name">Netz<span>Monitor</span></span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="funktionen.html">Funktionen</a>
+      <a href="update.html">Update</a>
+      <a href="installieren.html">Installieren</a>
+      <a href="rechte.html" aria-current="page">Rechte</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+    <a class="btn btn-primary btn-sm header-cta" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      APK laden
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Brotkrumennavigation">
+        <a href="index.html">Start</a> <span aria-hidden="true">/</span> <span aria-current="page">Berechtigungen</span>
+      </nav>
+      <h1>Berechtigungen</h1>
+      <p class="lede">Was die App anfordert, wofür es gebraucht wird und was auf dem Gerät bleibt.</p>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="wrap layout">
+      <article class="prose">
+        <h2 id="uebersicht">Übersicht</h2>
+        <p>NetzMonitor hat kein Konto, keine Cloud und kein Tracking. Die App baut nur Verbindungen für ihre Messungen und die Update-Prüfung auf – alle anderen Berechtigungen betreffen SMS an 80112 und die Anzeige des Netzes. Jede Berechtigung hat genau eine Aufgabe.</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Berechtigungen von NetzMonitor und ihr Zweck</caption>
+            <thead>
+              <tr>
+                <th scope="col">Berechtigung</th>
+                <th scope="col">Wofür</th>
+                <th scope="col">Was sie tut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Internet</th>
+                <td data-label="Wofür">Speedtest und Update</td>
+                <td data-label="Im Detail">Lädt für jede Messung etwa 200 KB von speed.cloudflare.com, pingt 1.1.1.1 an und fragt api.github.com höchstens alle 6 Stunden nach einem Release.</td>
+              </tr>
+              <tr>
+                <th scope="row">Netzstatus</th>
+                <td data-label="Wofür">Verbindungsart</td>
+                <td data-label="Im Detail">Erkennt vor der Messung, ob mobil oder WLAN aktiv ist.</td>
+              </tr>
+              <tr>
+                <th scope="row">SMS senden</th>
+                <td data-label="Wofür">„Weiter“ an 80112</td>
+                <td data-label="Im Detail">Sendet ausschließlich den Text „Weiter“ an die Service-Nummer 80112, über die standardmäßige SMS-SIM.</td>
+              </tr>
+              <tr>
+                <th scope="row">SMS lesen</th>
+                <td data-label="Wofür">GB-Zähler</td>
+                <td data-label="Im Detail">Liest nur Bestätigungen von 80112 („Zusatzvolumen aktiviert“), um die GB seit Mitternacht zu zählen.</td>
+              </tr>
+              <tr>
+                <th scope="row">Telefonstatus</th>
+                <td data-label="Wofür">Netztyp anzeigen</td>
+                <td data-label="Im Detail">Zeigt 5G, 4G oder WLAN an und erkennt, ob eine Aktion gerade möglich ist.</td>
+              </tr>
+              <tr>
+                <th scope="row">Benachrichtigungszugriff</th>
+                <td data-label="Wofür">80112-Popups</td>
+                <td data-label="Im Detail">Nimmt bekannte Bestätigungen still aus der Statusleiste und warnt bei unbekannten Nachrichten von 80112. Inhalte anderer Apps werden nicht gespeichert oder weitergegeben.</td>
+              </tr>
+              <tr>
+                <th scope="row">Hintergrunddienst</th>
+                <td data-label="Wofür">Überwachung</td>
+                <td data-label="Im Detail">Läuft mit kleiner Benachrichtigung weiter, auch wenn die App geschlossen ist. Verbindet sich nur für Messungen und die Update-Prüfung.</td>
+              </tr>
+              <tr>
+                <th scope="row">Benachrichtigungen und Neustart</th>
+                <td data-label="Wofür">Sichtbarkeit und Autostart</td>
+                <td data-label="Im Detail">Zeigt den laufenden Dienst in der Statusleiste und startet ihn nach einem Neustart, sofern Android den Hintergrundstart zulässt.</td>
+              </tr>
+              <tr>
+                <th scope="row">Akku-Optimierung</th>
+                <td data-label="Wofür">Dauerbetrieb</td>
+                <td data-label="Im Detail">Fragt, ob Android die App von der Akku-Optimierung ausnehmen darf, damit die Überwachung nicht pausiert wird.</td>
+              </tr>
+              <tr>
+                <th scope="row">Installation aus dieser Quelle</th>
+                <td data-label="Wofür">Ein-Klick-Update</td>
+                <td data-label="Im Detail">Erlaubt der App, ihr eigenes Update-APK an den Android-Installer zu übergeben. Andere Apps kann sie damit nicht installieren.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="nicht">Was die App nicht tut</h2>
+        <ul>
+          <li>Sie legt kein Konto an und speichert nichts in einer Cloud.</li>
+          <li>Sie liest oder speichert keine Nachrichten anderer Apps.</li>
+          <li>Sie sendet keine SMS an andere Nummern als 80112.</li>
+          <li>Sie zeigt keine Werbung und nutzt kein Analytics.</li>
+        </ul>
+        <p>Mehr dazu steht unter <a href="datenschutz.html">Datenschutz</a>.</p>
+      </article>
+
+      <aside class="aside">
+        <div class="download-box">
+          <h2>APK herunterladen</h2>
+          <p class="meta">Android 8+ · <span data-release>Version wird geladen …</span></p>
+          <a class="btn btn-primary" href="https://github.com/buddy-ctrlhub/netzmonitor/releases/latest/download/netzmonitor.apk">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            APK herunterladen
+          </a>
+          <p class="alt"><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a> · <a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode</a></p>
+        </div>
+        <nav class="toc" aria-label="Auf dieser Seite">
+          <h2>Auf dieser Seite</h2>
+          <ul>
+            <li><a href="#uebersicht">Übersicht</a></li>
+            <li><a href="#nicht">Was die App nicht tut</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="NetzMonitor – Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 108 108" width="32" height="32">
+              <rect width="108" height="108" rx="24" fill="#0019A5"/>
+              <path d="M31 63 A23 23 0 0 1 77 63" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+              <path d="M54 63 L65 47" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="54" cy="63" r="4" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-name">Netz<span>Monitor</span></span>
+        </a>
+        <p>Inoffizielle App für o2-Tarife mit „Unbegrenzt on demand“. Sie steht in keiner Verbindung zu o2 oder Telefónica; 80112 ist die offizielle Service-Nummer des Anbieters.</p>
+      </div>
+      <nav class="footer-col" aria-label="Seiten">
+        <h2>Seiten</h2>
+        <ul>
+          <li><a href="index.html">Start</a></li>
+          <li><a href="funktionen.html">Funktionen</a></li>
+          <li><a href="update.html">Update</a></li>
+          <li><a href="installieren.html">Installieren</a></li>
+          <li><a href="rechte.html">Berechtigungen</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Projekt</h2>
+        <ul>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor">Quellcode auf GitHub</a></li>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/releases">Alle Versionen</a></li>
+          <li><a href="https://github.com/buddy-ctrlhub/netzmonitor/issues">Problem melden</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">NetzMonitor · MIT-Lizenz · inoffiziell, nicht von o2 · Made with passion by Buddy</p>
+  </div>
+</footer>
+</body>
+</html>
